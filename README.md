@@ -4,7 +4,7 @@
 
 PitchLight turns match data into plain-language tactical advice for coaches and fans who don't have an analyst. Every suggestion comes with the numbers behind it, so you can check it, challenge it or ignore it.
 
-> **Status: early version.** It analyses one match from StatsBomb Open Data with simple written rules. The advice has not yet been reviewed by a football coach.
+> **Status: early version.** It analyses one match from StatsBomb Open Data with simple written rules that speak only when a team is unusual compared with the 2018 World Cup. The advice has not yet been reviewed by a football coach.
 
 ## Quick start
 
@@ -65,7 +65,7 @@ Data provided by [StatsBomb](https://github.com/statsbomb/open-data), subject to
 
 <img src="https://raw.githubusercontent.com/statsbomb/open-data/master/img/SB%20-%20Icon%20Lockup%20-%20Colour%20positive.png" alt="StatsBomb" width="220">
 
-xG values are StatsBomb's. The xT grid is computed from the 64 matches of the 2018 World Cup (`python scripts/train_xt.py`), including the final shown in the example.
+xG values are StatsBomb's. The xT grid is computed from the 64 matches of the 2018 World Cup (`python scripts/train_xt.py`), including the final shown in the example. The tournament norms come from the same matches (`python scripts/train_norms.py`).
 
 ## Tests
 
@@ -77,4 +77,4 @@ python -m unittest
 
 The source code is released under the [MIT License](LICENSE).
 
-The MIT License does **not** cover StatsBomb data or anything derived from it, including `pitchlight/xt_grid.json` and the contents of `reports/`. These remain subject to the [StatsBomb Public Data User Agreement](https://github.com/statsbomb/open-data/blob/master/LICENSE.pdf), which among other things forbids redistributing the data or commercially exploiting it or analysis derived from it, and requires published analysis to credit StatsBomb with their logo.
+The MIT License does **not** cover StatsBomb data or anything derived from it, including `pitchlight/xt_grid.json`, `pitchlight/norms.json` and the contents of `reports/`. These remain subject to the [StatsBomb Public Data User Agreement](https://github.com/statsbomb/open-data/blob/master/LICENSE.pdf), which among other things forbids redistributing the data or commercially exploiting it or analysis derived from it, and requires published analysis to credit StatsBomb with their logo.

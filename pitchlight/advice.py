@@ -1,8 +1,15 @@
 """Written rules that turn metrics into suggestions.
 
-One match is a small sample, so no rule ever claims more than medium confidence.
+A rule only speaks when a team is unusual compared with the tournament: among
+the most extreme 15% of performances. One match is a small sample, so no rule
+ever claims more than medium confidence.
 """
 from dataclasses import dataclass
+
+from . import benchmarks
+
+UNUSUAL = 0.85  # more extreme than this share of the tournament
+VERY_UNUSUAL = 0.925
 
 
 @dataclass
@@ -12,88 +19,102 @@ class Advice:
     evidence: str
     confidence: str
     counterpoint: str
-    strength: float  # how far past its threshold the rule is, used for ranking
+    strength: float  # share of tournament performances that are less extreme
 
 
-def lopsided_attack(team, opponent, stats):
-    total = stats["xt"]
-    if total <= 0:
+def confidence(strength):
+    return "medium" if strength >= VERY_UNUSUAL else "low"
+
+
+def lopsided_attack(team, opponent, stats, norms):
+    value = benchmarks.measures(stats)["weak_lane"]
+    if value is None:
         return None
-    shares = {lane: value / total for lane, value in stats["xt_lanes"].items()}
-    weak, strong = min(shares, key=shares.get), max(shares, key=shares.get)
-    if shares[weak] > 0.25 or shares[strong] < 0.40:
+    strength = benchmarks.above(norms["weak_lane"], value)
+    if strength < UNUSUAL:
         return None
+    lanes = stats["xt_lanes"]
+    weak = min(lanes, key=lanes.get)
     return Advice(
         team,
         f"Make the {weak} channel a real threat",
-        f"Only {shares[weak]:.0%} of the threat (xT) created by passes and carries started in the "
-        f"{weak} channel, against {shares[strong]:.0%} in the {strong} channel.",
-        "medium" if shares[weak] < 0.18 else "low",
+        f"Only {value:.0%} of the threat (xT) from passes and carries started in the {weak} channel. "
+        f"The weakest channel of a typical team gives {benchmarks.median(norms['weak_lane']):.0%}; "
+        f"this is lower than {strength:.0%} of tournament performances.",
+        confidence(strength),
         "The imbalance may be the plan, to target a weak defender or to protect a full-back.",
-        (shares[strong] - shares[weak]) * 2,
+        strength,
     )
 
 
-def key_connector(team, opponent, stats):
+def key_connector(team, opponent, stats, norms):
+    value = benchmarks.measures(stats)["connector_share"]
+    if value is None:
+        return None
+    strength = benchmarks.below(norms["connector_share"], value)
+    if strength < UNUSUAL:
+        return None
     network = stats["network"]
-    # Defenders see a lot of the ball by nature, so marking them is rarely the answer.
     creators = {n: c for n, c in network["involved"].items() if n not in network["defensive"]}
-    if network["passes"] < 50 or len(creators) < 2:
-        return None
-    ranked = sorted(creators.items(), key=lambda item: -item[1])
-    (name, first), (second_name, second) = ranked[0], ranked[1]
-    share = first / network["passes"]
-    if share < 0.25 or first < second * 1.15:
-        return None
+    name = max(creators, key=creators.get)
     return Advice(
         opponent,
         f"Cut the supply to {name}",
-        f"{name} passed or received in {share:.0%} of {team}'s completed passes before their first "
-        f"line-up change ({first}, next midfielder or forward: {second_name} with {second}).",
-        "medium" if first >= second * 1.3 else "low",
+        f"{name} passed or received in {value:.0%} of {team}'s completed passes before their first "
+        f"line-up change. The busiest midfielder or forward of a typical team reaches "
+        f"{benchmarks.median(norms['connector_share']):.0%}; this is higher than {strength:.0%} of "
+        "tournament performances.",
+        confidence(strength),
         "Marking one player frees space elsewhere, and a high pass count does not mean dangerous passes.",
-        share * first / second,
+        strength,
     )
 
 
-def sterile_possession(team, opponent, stats):
-    if stats["pass_share"] < 0.55:
+def sterile_possession(team, opponent, stats, norms):
+    value = benchmarks.measures(stats)["xg_per_shot"]
+    if value is None or stats["pass_share"] < 0.55:
         return None
-    open_xg = stats["xg"] - stats["penalty_xg"]
-    if stats["shots"] == 0 or open_xg / stats["shots"] >= 0.10:
+    strength = benchmarks.above(norms["xg_per_shot"], value)
+    if strength < UNUSUAL:
         return None
     return Advice(
         team,
         "Turn possession into better chances",
-        f"{stats['pass_share']:.0%} of all passes, but {stats['shots']} shots worth "
-        f"{open_xg:.2f} xG without penalties ({open_xg / stats['shots']:.3f} per shot).",
-        "medium" if stats["shots"] >= 10 else "low",
+        f"{stats['pass_share']:.0%} of all passes, but only {value:.3f} xG per shot without penalties "
+        f"({stats['shots']} shots), against {benchmarks.median(norms['xg_per_shot']):.3f} typically. "
+        f"This is lower than {strength:.0%} of tournament performances.",
+        confidence(strength),
         "A team that is behind often has to shoot from anywhere against a packed defence.",
-        stats["pass_share"] + (0.10 - open_xg / stats["shots"]) * 10,
+        strength,
     )
 
 
-def passive_press(team, opponent, stats):
-    value = stats["ppda"]
-    if value is None or value < 14:
+def passive_press(team, opponent, stats, norms):
+    value = benchmarks.measures(stats)["ppda"]
+    if value is None:
+        return None
+    strength = benchmarks.below(norms["ppda"], value)
+    if strength < UNUSUAL:
         return None
     return Advice(
         team,
         "Decide whether to press higher",
-        f"{opponent} completed their build-up with little disruption: {value:.1f} passes allowed per "
-        "defensive action (PPDA).",
-        "low",
+        f"{value:.1f} passes allowed per defensive action (PPDA), against "
+        f"{benchmarks.median(norms['ppda']):.1f} typically. {opponent} were left alone more than in "
+        f"{strength:.0%} of tournament performances.",
+        confidence(strength),
         "Sitting deep can be deliberate, especially when leading or looking to counter-attack.",
-        value / 20,
+        strength,
     )
 
 
-def scoreline_gap(team, opponent, stats):
-    own = stats["goals"] - stats["own_goals_for"]
-    gap = own - stats["xg"]
-    if abs(gap) < 1.0:
+def scoreline_gap(team, opponent, stats, norms):
+    value = benchmarks.measures(stats)["finishing_gap"]
+    strength = benchmarks.below(norms["finishing_gap"], value)
+    if strength < UNUSUAL or value < 1.0:
         return None
-    if gap > 0:
+    own = stats["goals"] - stats["own_goals_for"]
+    if own > stats["xg"]:
         title = "Do not count on finishing like this again"
         counter = "Excellent finishers can beat xG for a long time, but one match cannot show it."
     else:
@@ -102,23 +123,24 @@ def scoreline_gap(team, opponent, stats):
     return Advice(
         team,
         title,
-        f"{own} goals scored by {team} players from {stats['xg']:.2f} xG ({gap:+.2f}).",
-        "medium",
+        f"{own} goals scored by {team} players from {stats['xg']:.2f} xG. The gap is wider than in "
+        f"{strength:.0%} of tournament performances.",
+        confidence(strength),
         counter,
-        abs(gap),
+        strength,
     )
 
 
 RULES = (lopsided_attack, key_connector, sterile_possession, passive_press, scoreline_gap)
 
 
-def build(summary, limit=3):
-    """Suggestions for each team, strongest first."""
+def build(summary, norms, limit=3):
+    """Suggestions for each team, most unusual first."""
     first, second = summary
     found = []
     for team, opponent in ((first, second), (second, first)):
         for rule in RULES:
-            item = rule(team, opponent, summary[team])
+            item = rule(team, opponent, summary[team], norms)
             if item:
                 found.append(item)
     found.sort(key=lambda item: -item.strength)

@@ -2,7 +2,7 @@
 import argparse
 from pathlib import Path
 
-from . import advice, data, metrics, plot, report, xt
+from . import advice, benchmarks, data, metrics, plot, report, xt
 
 
 def main():
@@ -16,7 +16,7 @@ def main():
     image = args.out / f"{args.match_id}-passing-networks.png"
     page = args.out / f"{args.match_id}.md"
     plot.networks(summary, image, data.logo())
-    page.write_text(report.render(summary, advice.build(summary), image.name), encoding="utf-8")
+    page.write_text(report.render(summary, advice.build(summary, benchmarks.load()), image.name), encoding="utf-8")
     print(page)
 
 

@@ -28,11 +28,17 @@ def render(summary, advice, image_name):
     for team, stats in summary.items():
         top = sorted(stats["xt_players"].items(), key=lambda item: -item[1])[:3]
         lines.append(f"- **{team}:** " + ", ".join(f"{name} ({value:.2f})" for name, value in top))
-    lines += ["", "## Suggestions"]
+    lines += [
+        "",
+        "## Suggestions",
+        "",
+        "A suggestion appears only when a team is among the most unusual 15% of performances at the "
+        "2018 World Cup.",
+    ]
     for team, items in advice.items():
         lines += ["", f"### For {team}"]
         if not items:
-            lines += ["", "No rule found enough evidence for a suggestion."]
+            lines += ["", "Nothing unusual enough to suggest a change."]
         for number, item in enumerate(items, 1):
             lines += [
                 "",

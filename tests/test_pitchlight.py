@@ -1,6 +1,6 @@
 import unittest
 
-from pitchlight import advice, metrics, xt
+from pitchlight import advice, benchmarks, metrics, xt
 
 
 def event(index, team, kind, location=(60, 40), **extra):
@@ -46,19 +46,38 @@ class Metrics(unittest.TestCase):
         self.assertEqual(metrics.score(starts + [event(3, "A", "Own Goal For"), shootout]), {"A": 1, "B": 0})
 
 
+def team_stats(**changes):
+    stats = {"goals": 1, "own_goals_for": 0, "xg": 1.0, "penalty_xg": 0.0, "shots": 10,
+             "pass_share": 0.5, "ppda": 12.0, "xt": 3.0,
+             "xt_lanes": {"left": 1.0, "centre": 1.0, "right": 1.0},
+             "network": {"passes": 100, "involved": {"cb": 60, "mid": 20}, "defensive": {"cb"}}}
+    return {**stats, **changes}
+
+
+NORMS = {name: [i / 100 for i in range(1, 101)] for name in ("weak_lane", "connector_share", "xg_per_shot")}
+NORMS["ppda"] = list(range(1, 101))
+NORMS["finishing_gap"] = [i / 20 for i in range(100)]
+
+
+class Benchmarks(unittest.TestCase):
+    def test_share_below_and_above(self):
+        self.assertEqual(benchmarks.below([1, 2, 3, 4], 3), 0.5)
+        self.assertEqual(benchmarks.above([1, 2, 3, 4], 3), 0.25)
+
+    def test_defenders_are_never_the_connector(self):
+        self.assertEqual(benchmarks.measures(team_stats())["connector_share"], 0.2)
+
+
 class Rules(unittest.TestCase):
-    def test_defenders_are_never_the_player_to_cut_off(self):
-        network = {"passes": 100, "involved": {"cb": 60, "mid": 20, "fw": 18}, "defensive": {"cb"}}
-        self.assertIsNone(advice.key_connector("A", "B", {"network": network}))
+    def test_usual_value_gives_no_advice(self):
+        self.assertIsNone(advice.passive_press("A", "B", team_stats(ppda=50), NORMS))
+
+    def test_unusual_value_gives_advice(self):
+        self.assertEqual(advice.passive_press("A", "B", team_stats(ppda=90), NORMS).confidence, "low")
 
     def test_no_rule_claims_high_confidence(self):
-        stats = {"goals": 5, "own_goals_for": 0, "xg": 0.5}
-        found = advice.scoreline_gap("A", "B", stats)
+        found = advice.scoreline_gap("A", "B", team_stats(goals=9), NORMS)
         self.assertEqual(found.confidence, "medium")
-
-    def test_balanced_attack_gives_no_advice(self):
-        stats = {"xt": 3.0, "xt_lanes": {"left": 1.0, "centre": 1.0, "right": 1.0}}
-        self.assertIsNone(advice.lopsided_attack("A", "B", stats))
 
 
 if __name__ == "__main__":
