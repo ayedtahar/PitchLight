@@ -4,7 +4,16 @@
 
 PitchLight turns match data into plain-language tactical advice for coaches and fans who don't have an analyst. Every suggestion comes with the numbers behind it, so you can check it, challenge it or ignore it.
 
-> **Status: early development.** This page describes what PitchLight is being built to do. There is no runnable code yet.
+> **Status: early version.** It analyses one match from StatsBomb Open Data with simple written rules. The advice has not yet been reviewed by a football coach.
+
+## Quick start
+
+```bash
+pip install -r requirements.txt
+python -m pitchlight 8658     # 2018 World Cup final
+```
+
+The report and the passing networks are written to `reports/`. See the [example report](reports/8658.md).
 
 ## Why
 
@@ -21,27 +30,27 @@ Passing networks and expected goals describe what happened. A coach needs to kno
 | **Confidence** | How much should you trust it? |
 | **Counterpoint** | What could prove it wrong? |
 
-## Planned analysis
+## Analysis
 
 - **Passing networks**: who connects with whom, and who is isolated
 - **Expected goals (xG)**: the quality of the chances, beyond the scoreline
 - **Expected threat (xT)**: which passes and carries actually create danger
-- **Pressing intensity**: where and how hard a team hunts the ball
+- **Pressing intensity (PPDA)**: how hard a team hunts the ball
 
-## How it will work
+## How it works
 
 ```mermaid
 flowchart LR
     A[Match data] --> B[Metrics] --> C[Rules] --> D[Report with evidence]
 ```
 
-The first version will use written rules, so each conclusion can be traced back to the data.
+The current version uses written rules, so each conclusion can be traced back to the data.
 
 ## Roadmap
 
-- [ ] Load a match from StatsBomb open data
-- [ ] Passing network, xG and xT
-- [ ] Single-match report with evidence and confidence levels
+- [x] Load a match from StatsBomb open data
+- [x] Passing network, xG and xT
+- [x] Single-match report with evidence and confidence levels
 - [ ] Review of the advice by a football coach
 - [ ] Natural-language reports
 - [ ] Player positions from match video
@@ -52,4 +61,12 @@ One match is a small sample. Data does not show the coach's instructions, injuri
 
 ## Data
 
-The first version will be built on [StatsBomb Open Data](https://github.com/statsbomb/open-data). Data provided by StatsBomb, subject to their terms of use.
+Data provided by [StatsBomb](https://github.com/statsbomb/open-data), subject to their terms of use.
+
+xG values are StatsBomb's. The xT grid is computed from the 64 matches of the 2018 World Cup (`python scripts/train_xt.py`), including the final shown in the example.
+
+## Tests
+
+```bash
+python -m unittest
+```
