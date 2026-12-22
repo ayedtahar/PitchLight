@@ -2,7 +2,7 @@
 from .data import LOGO_URL
 
 
-def render(summary, advice, image_name):
+def render(summary, advice, changes, image_name):
     first, second = summary
     a, b = summary[first], summary[second]
     lines = [
@@ -48,6 +48,22 @@ def render(summary, advice, image_name):
                 f"- **Confidence:** {item.confidence}",
                 f"- **Counterpoint:** {item.counterpoint}",
             ]
+    lines += [
+        "",
+        "## What changed after key moments",
+        "",
+        "15 minutes before against 15 minutes after. Only swings larger than 85% of those seen at any "
+        "time in a 2018 World Cup match are listed. This shows what changed, not why: across that "
+        "tournament, such swings were only slightly more common around goals and substitutions than "
+        "at any other time.",
+        "",
+    ]
+    if not changes:
+        lines.append("No change stood out from the normal ebb and flow.")
+    for item in changes:
+        also = ", ".join(f"{minute}'" for minute in item["also"])
+        note = f" Other key moments in the window: {also}." if also else ""
+        lines.append(f"- **{item['minute']}' {item['moment']}:** {item['change']}.{note}")
     lines += [
         "",
         "---",

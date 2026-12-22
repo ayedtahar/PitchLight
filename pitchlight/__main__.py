@@ -2,7 +2,7 @@
 import argparse
 from pathlib import Path
 
-from . import advice, benchmarks, data, metrics, plot, report, xt
+from . import advice, benchmarks, data, metrics, moments, plot, report, xt
 
 
 def main():
@@ -11,12 +11,15 @@ def main():
     parser.add_argument("--out", type=Path, default=Path("reports"), help="output folder")
     args = parser.parse_args()
 
-    summary = metrics.summary(data.events(args.match_id), xt.load_grid())
+    events, grid = data.events(args.match_id), xt.load_grid()
+    summary = metrics.summary(events, grid)
     args.out.mkdir(parents=True, exist_ok=True)
     image = args.out / f"{args.match_id}-passing-networks.png"
     page = args.out / f"{args.match_id}.md"
     plot.networks(summary, image, data.logo())
-    page.write_text(report.render(summary, advice.build(summary, benchmarks.load()), image.name), encoding="utf-8")
+    suggestions = advice.build(summary, benchmarks.load())
+    changes = moments.changes(events, grid, benchmarks.load("swings"))
+    page.write_text(report.render(summary, suggestions, changes, image.name), encoding="utf-8")
     print(page)
 
 

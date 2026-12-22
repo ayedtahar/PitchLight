@@ -36,6 +36,7 @@ Passing networks and expected goals describe what happened. A coach needs to kno
 - **Expected goals (xG)**: the quality of the chances, beyond the scoreline
 - **Expected threat (xT)**: which passes and carries actually create danger
 - **Pressing intensity (PPDA)**: how hard a team hunts the ball
+- **Before and after**: what changed around goals, sendings off and substitutions
 
 ## How it works
 

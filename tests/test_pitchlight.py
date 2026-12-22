@@ -1,6 +1,6 @@
 import unittest
 
-from pitchlight import advice, benchmarks, metrics, xt
+from pitchlight import advice, benchmarks, metrics, moments, xt
 
 
 def event(index, team, kind, location=(60, 40), **extra):
@@ -78,6 +78,30 @@ class Rules(unittest.TestCase):
     def test_no_rule_claims_high_confidence(self):
         found = advice.scoreline_gap("A", "B", team_stats(goals=9), NORMS)
         self.assertEqual(found.confidence, "medium")
+
+
+def timed(period, minutes, team, kind, **extra):
+    return {"period": period, "minute": minutes, "timestamp": f"00:{minutes % 45:02d}:00.000",
+            "team": {"name": team}, "type": {"name": kind}, **extra}
+
+
+class Moments(unittest.TestCase):
+    def test_second_half_follows_first_half_stoppage(self):
+        events = [timed(1, 44, "A", "Pass"), timed(2, 55, "A", "Pass")]
+        clock, length = moments.timeline(events)
+        self.assertEqual([time for time, _ in clock], [44 * 60, 54 * 60])
+
+    def test_substitutions_close_together_are_one_moment(self):
+        def change(minute, on, off):
+            return timed(1, minute, "A", "Substitution", player={"name": off},
+                         substitution={"replacement": {"name": on}})
+
+        clock, _ = moments.timeline([change(20, "c", "a"), change(21, "d", "b")])
+        found = moments.key_moments(clock)
+        self.assertEqual([m["label"] for m in found], ["A substitution (c for a, d for b)"])
+
+    def test_no_comparison_close_to_kick_off(self):
+        self.assertEqual(moments.swings([], 5400, "A", 300, []), {})
 
 
 if __name__ == "__main__":

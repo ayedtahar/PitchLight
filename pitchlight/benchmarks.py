@@ -36,8 +36,8 @@ def collect(summaries):
     return {name: sorted(values) for name, values in norms.items()}
 
 
-def load():
-    return json.loads(NORMS_FILE.read_text(encoding="utf-8"))["values"]
+def load(key="values"):
+    return json.loads(NORMS_FILE.read_text(encoding="utf-8"))[key]
 
 
 def below(values, value):
