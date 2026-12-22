@@ -15,6 +15,14 @@ python -m pitchlight 8658     # 2018 World Cup final
 
 The report and the passing networks are written to `reports/`. See the [example report](reports/8658.md).
 
+### Prepare for an opponent
+
+```bash
+python -m pitchlight.scout 43 106 France   # competition, season, team
+```
+
+It reads every match of the tournament and lists what the team does nearly every time. See the [example opponent report](reports/scouting-france-43-106.md).
+
 ## Why
 
 Football metrics are everywhere. Advice you can trust is not.
@@ -36,6 +44,7 @@ Passing networks and expected goals describe what happened. A coach needs to kno
 - **Expected goals (xG)**: the quality of the chances, beyond the scoreline
 - **Expected threat (xT)**: which passes and carries actually create danger
 - **Pressing intensity (PPDA)**: how hard a team hunts the ball
+- **Opponent report**: the habits of a team across several matches
 - **Before and after**: what changed around goals, sendings off and substitutions
 
 ## How it works

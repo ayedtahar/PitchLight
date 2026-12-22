@@ -1,6 +1,6 @@
 import unittest
 
-from pitchlight import advice, benchmarks, metrics, moments, xt
+from pitchlight import advice, benchmarks, metrics, moments, scout, xt
 
 
 def event(index, team, kind, location=(60, 40), **extra):
@@ -102,6 +102,21 @@ class Moments(unittest.TestCase):
 
     def test_no_comparison_close_to_kick_off(self):
         self.assertEqual(moments.swings([], 5400, "A", 300, []), {})
+
+
+class Scouting(unittest.TestCase):
+    def test_how_many_matches_make_a_habit(self):
+        self.assertEqual([scout.needed(n) for n in (3, 4, 5, 7)], [None, 4, 5, 6])
+
+    def test_habit_needs_nearly_every_match(self):
+        everyone = {name: [0.1, 0.3, 0.5] for name in scout.MEASURES}
+        quiet = dict.fromkeys(scout.MEASURES)
+        mine = [{**quiet, "attack_left": 0.6} for _ in range(6)] + [{**quiet, "attack_left": 0.2}]
+        found = scout.habits(mine, everyone)
+        self.assertEqual([(h["count"], h["direction"]) for h in found], [(6, "above")])
+        self.assertEqual(found[0]["advice"], "Reinforce your right side when defending.")
+        mine[0] = {**quiet, "attack_left": 0.2}
+        self.assertEqual(scout.habits(mine, everyone), [])
 
 
 if __name__ == "__main__":
