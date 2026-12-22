@@ -1,4 +1,5 @@
 """Markdown report."""
+from .data import LOGO_URL
 
 
 def render(summary, advice, image_name):
@@ -49,6 +50,8 @@ def render(summary, advice, image_name):
         "instructions, injuries or fatigue.",
         "",
         "Data provided by [StatsBomb](https://github.com/statsbomb/open-data).",
+        "",
+        f'<img src="{LOGO_URL}" alt="StatsBomb" width="220">',
         "",
     ]
     return "\n".join(lines)

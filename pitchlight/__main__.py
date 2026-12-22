@@ -15,7 +15,7 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     image = args.out / f"{args.match_id}-passing-networks.png"
     page = args.out / f"{args.match_id}.md"
-    plot.networks(summary, image)
+    plot.networks(summary, image, data.logo())
     page.write_text(report.render(summary, advice.build(summary), image.name), encoding="utf-8")
     print(page)
 

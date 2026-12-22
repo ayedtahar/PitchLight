@@ -9,7 +9,7 @@ from matplotlib.patches import Rectangle  # noqa: E402
 COLOURS = ("#1b3a8a", "#b3261e")
 
 
-def networks(summary, path, minimum=4):
+def networks(summary, path, logo, minimum=4):
     fig, axes = plt.subplots(1, len(summary), figsize=(16, 6.2))
     for ax, (team, stats), colour in zip(axes, summary.items(), COLOURS):
         network = stats["network"]
@@ -26,6 +26,10 @@ def networks(summary, path, minimum=4):
             ax.text(x, y - 3.5, name.split()[-1], color="white", ha="center", fontsize=8, zorder=4)
         until = f"until minute {network['until']}" if network["until"] else "full match"
         ax.set_title(f"{team} ({until}), attacking to the right")
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0.08, 1, 1))
+    credit = fig.add_axes((0.83, 0.015, 0.15, 0.06))
+    credit.imshow(plt.imread(logo))
+    credit.axis("off")
+    fig.text(0.825, 0.045, "Data:", ha="right", va="center", fontsize=11)
     fig.savefig(path, dpi=110)
     plt.close(fig)

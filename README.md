@@ -63,6 +63,8 @@ One match is a small sample. Data does not show the coach's instructions, injuri
 
 Data provided by [StatsBomb](https://github.com/statsbomb/open-data), subject to their terms of use.
 
+<img src="https://raw.githubusercontent.com/statsbomb/open-data/master/img/SB%20-%20Icon%20Lockup%20-%20Colour%20positive.png" alt="StatsBomb" width="220">
+
 xG values are StatsBomb's. The xT grid is computed from the 64 matches of the 2018 World Cup (`python scripts/train_xt.py`), including the final shown in the example.
 
 ## Tests

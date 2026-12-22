@@ -5,18 +5,32 @@ from pathlib import Path
 
 BASE_URL = "https://raw.githubusercontent.com/statsbomb/open-data/master/data"
 CACHE = Path(".cache")
+# StatsBomb's terms require their logo on any published analysis of their data.
+LOGO_URL = (
+    "https://raw.githubusercontent.com/statsbomb/open-data/master/img/"
+    "SB%20-%20Icon%20Lockup%20-%20Colour%20positive.png"
+)
+
+
+def download(url, target):
+    """Save `url` to `target` unless it is already there."""
+    if not target.exists():
+        target.parent.mkdir(parents=True, exist_ok=True)
+        partial = target.with_suffix(".part")
+        with urllib.request.urlopen(url, timeout=60) as response:
+            partial.write_bytes(response.read())
+        partial.replace(target)
+    return target
 
 
 def fetch(path):
     """Return the parsed JSON file at `path`, downloading it only once."""
-    target = CACHE / path
-    if not target.exists():
-        target.parent.mkdir(parents=True, exist_ok=True)
-        partial = target.with_suffix(".part")
-        with urllib.request.urlopen(f"{BASE_URL}/{path}", timeout=60) as response:
-            partial.write_bytes(response.read())
-        partial.replace(target)
-    return json.loads(target.read_text(encoding="utf-8"))
+    return json.loads(download(f"{BASE_URL}/{path}", CACHE / path).read_text(encoding="utf-8"))
+
+
+def logo():
+    """Path to the StatsBomb logo."""
+    return download(LOGO_URL, CACHE / "statsbomb-logo.png")
 
 
 def events(match_id):
