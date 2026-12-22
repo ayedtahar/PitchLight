@@ -70,3 +70,9 @@ xG values are StatsBomb's. The xT grid is computed from the 64 matches of the 20
 ```bash
 python -m unittest
 ```
+
+## License
+
+The source code is released under the [MIT License](LICENSE).
+
+The MIT License does **not** cover StatsBomb data or anything derived from it, including `pitchlight/xt_grid.json` and the contents of `reports/`. These remain subject to the [StatsBomb Public Data User Agreement](https://github.com/statsbomb/open-data/blob/master/LICENSE.pdf), which among other things forbids redistributing the data or commercially exploiting it or analysis derived from it, and requires published analysis to credit StatsBomb with their logo.
