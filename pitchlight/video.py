@@ -6,6 +6,7 @@ One frame is read every few seconds. Close-ups, crowd shots and other views wher
 the pitch cannot be placed are dropped. Only what is on screen is measured.
 """
 import argparse
+import json
 import sys
 import time
 from pathlib import Path
@@ -14,6 +15,8 @@ import numpy as np
 
 LENGTH, WIDTH = 105.0, 68.0
 MODELS = Path(".cache/models")
+SAVED = Path(".cache/video")
+VERSION = 1  # raise it when the measurements change, so saved ones are redone
 SUFFIXES = {".mp4", ".mov", ".mkv", ".avi", ".webm", ".m4v"}
 
 FRAME_WIDTH = 1920
@@ -227,6 +230,60 @@ def colour_code(centre):
     return f"#{red:02x}{green:02x}{blue:02x}"
 
 
+def load_models():
+    try:
+        from ultralytics import YOLO
+    except ImportError:
+        sys.exit("Install the video tools first: pip install -r requirements-video.txt")
+    if not all((MODELS / name).exists() for name in ("players.pt", "pitch.pt")):
+        sys.exit("Download the models first: python scripts/get_models.py")
+    return YOLO(MODELS / "players.pt"), YOLO(MODELS / "pitch.pt")
+
+
+def measure(path, every, models):
+    """Like `analyse`, but each video is only processed once.
+
+    `models` is a list filled on first use, so nothing is loaded for saved videos.
+    """
+    saved = SAVED / f"{path.stem}-{path.stat().st_size}-{every:g}s-v{VERSION}.json"
+    if not saved.exists():
+        if not models:
+            models.extend(load_models())
+        frames, centres, looked, dropped = analyse(path, every, *models)
+        content = {
+            "frames": [{
+                "time": f["time"],
+                "teams": [np.round(t, 1).tolist() for t in f["teams"]],
+                "ball": None if f["ball"] is None else np.round(f["ball"], 1).tolist(),
+            } for f in frames],
+            "centres": None if centres is None else centres.tolist(),
+            "looked": looked,
+            "dropped": dropped,
+        }
+        SAVED.mkdir(parents=True, exist_ok=True)
+        partial = saved.with_suffix(".part")
+        partial.write_text(json.dumps(content), encoding="utf-8")
+        partial.replace(saved)
+    content = json.loads(saved.read_text(encoding="utf-8"))
+    frames = [{
+        "time": f["time"],
+        "teams": [np.array(t, float).reshape(-1, 2) for t in f["teams"]],
+        "ball": None if f["ball"] is None else np.array(f["ball"]),
+    } for f in content["frames"]]
+    centres = None if content["centres"] is None else np.array(content["centres"])
+    return frames, centres, content["looked"], content["dropped"]
+
+
+def find_videos(paths):
+    files = []
+    for path in paths:
+        files += sorted(p for p in path.iterdir() if p.suffix.lower() in SUFFIXES) if path.is_dir() else [path]
+    missing = [str(p) for p in files if not p.is_file()]
+    if missing or not files:
+        sys.exit(f"No video found: {', '.join(missing) or 'empty folder'}")
+    return files
+
+
 # ---------- report ----------
 
 def picture(frames, sides, colours, path):
@@ -308,23 +365,10 @@ def main():
     parser.add_argument("--out", type=Path, default=Path("reports"), help="output folder")
     args = parser.parse_args()
 
-    files = []
-    for path in args.videos:
-        files += sorted(p for p in path.iterdir() if p.suffix.lower() in SUFFIXES) if path.is_dir() else [path]
-    missing = [str(p) for p in files if not p.is_file()]
-    if missing or not files:
-        sys.exit(f"No video found: {', '.join(missing) or 'empty folder'}")
-    try:
-        from ultralytics import YOLO
-    except ImportError:
-        sys.exit("Install the video tools first: pip install -r requirements-video.txt")
-    if not all((MODELS / name).exists() for name in ("players.pt", "pitch.pt")):
-        sys.exit("Download the models first: python scripts/get_models.py")
-    player_model, pitch_model = YOLO(MODELS / "players.pt"), YOLO(MODELS / "pitch.pt")
-
+    files, models = find_videos(args.videos), []
     args.out.mkdir(parents=True, exist_ok=True)
     for path in files:
-        frames, centres, looked, dropped = analyse(path, args.every, player_model, pitch_model)
+        frames, centres, looked, dropped = measure(path, args.every, models)
         if len(frames) < 5:
             print(f"{path.name}: only {len(frames)} usable frames of {looked} {dropped}, no report", file=sys.stderr)
             continue

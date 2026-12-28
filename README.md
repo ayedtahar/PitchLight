@@ -54,6 +54,17 @@ It reads one frame every 2 seconds, drops close-ups, crowd shots and views where
 - Without a graphics card, expect about 2 seconds per frame, so around an hour and a half for a full match.
 - Use only video you have the right to use.
 
+### Find a team's habits across several videos (experimental)
+
+```bash
+python -m pitchlight.video_scout matches/ --team red
+python -m pitchlight.video_scout matches/ --team red --shirt match3=white   # another shirt that day
+```
+
+One video per match, at least four matches. The team is found by its shirt colour; a match where that is unclear is left out and the colours seen are listed, so you can give the right one with `--shirt`. Each video is processed once and its measurements are kept in `.cache/video`.
+
+This has not yet been tried on several matches of the same team.
+
 ## Analysis
 
 - **Passing networks**: who connects with whom, and who is isolated
@@ -80,7 +91,8 @@ The current version uses written rules, so each conclusion can be traced back to
 - [ ] Review of the advice by a football coach
 - [ ] Natural-language reports
 - [x] Team shape from match video (experimental)
-- [ ] Habits of a team across several videos
+- [x] Habits of a team across several videos (experimental)
+- [ ] Trial on full matches of one team
 
 ## Limits
 
