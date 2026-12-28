@@ -38,6 +38,22 @@ Passing networks and expected goals describe what happened. A coach needs to kno
 | **Confidence** | How much should you trust it? |
 | **Counterpoint** | What could prove it wrong? |
 
+### Measure team shape from video (experimental)
+
+```bash
+pip install -r requirements-video.txt
+python scripts/get_models.py                # about 280 MB, once
+python -m pitchlight.video match.mp4        # or a folder: one report per file
+```
+
+It reads one frame every 2 seconds, drops close-ups, crowd shots and views where the pitch cannot be placed, and reports for both teams the height, length and width of the block and where the play was, in 15-minute periods.
+
+- It needs the usual television view: a high camera on the side of the pitch. Footage filmed from the stands with zoom is rejected.
+- It has only been tried on five 30-second television clips, never on a full match.
+- Replays filmed from the main camera are not recognised.
+- Without a graphics card, expect about 2 seconds per frame, so around an hour and a half for a full match.
+- Use only video you have the right to use.
+
 ## Analysis
 
 - **Passing networks**: who connects with whom, and who is isolated
@@ -63,7 +79,8 @@ The current version uses written rules, so each conclusion can be traced back to
 - [x] Single-match report with evidence and confidence levels
 - [ ] Review of the advice by a football coach
 - [ ] Natural-language reports
-- [ ] Player positions from match video
+- [x] Team shape from match video (experimental)
+- [ ] Habits of a team across several videos
 
 ## Limits
 
@@ -88,3 +105,5 @@ python -m unittest
 The source code is released under the [MIT License](LICENSE).
 
 The MIT License does **not** cover StatsBomb data or anything derived from it, including `pitchlight/xt_grid.json`, `pitchlight/norms.json` and the contents of `reports/`. These remain subject to the [StatsBomb Public Data User Agreement](https://github.com/statsbomb/open-data/blob/master/LICENSE.pdf), which among other things forbids redistributing the data or commercially exploiting it or analysis derived from it, and requires published analysis to credit StatsBomb with their logo.
+
+The optional video module relies on [Ultralytics](https://github.com/ultralytics/ultralytics), which is licensed under AGPL-3.0, and on models published by [Roboflow](https://github.com/roboflow/sports). Check their terms before distributing or selling anything built on it.

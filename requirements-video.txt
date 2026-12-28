@@ -1,0 +1,6 @@
+-r requirements.txt
+gdown
+numpy
+opencv-python-headless
+scipy
+ultralytics
