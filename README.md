@@ -65,6 +65,17 @@ One video per match, at least four matches. The team is found by its shirt colou
 
 This has not yet been tried on several matches of the same team.
 
+Add `--narrate` for a short text a coach can read. It is written by a language model of your choice. By default that is a free one running on your own computer with [Ollama](https://ollama.com):
+
+```bash
+ollama pull qwen2.5:3b
+python -m pitchlight.video_scout matches/ --team red --narrate
+```
+
+Any server with an OpenAI-style API works too: set `PITCHLIGHT_LLM_URL`, `PITCHLIGHT_LLM_MODEL` and, if needed, `PITCHLIGHT_LLM_KEY`. The model receives only the table of habits, never the video. A text with a figure that is not in the table is refused, and the report is then written without it. The wording itself is not checked, so the table stays the reference.
+
+The text is in English only: in French, the free models tried (`qwen2.5` 3b and 7b) changed the meaning of some habits.
+
 ## Analysis
 
 - **Passing networks**: who connects with whom, and who is isolated
@@ -89,7 +100,8 @@ The current version uses written rules, so each conclusion can be traced back to
 - [x] Passing network, xG and xT
 - [x] Single-match report with evidence and confidence levels
 - [ ] Review of the advice by a football coach
-- [ ] Natural-language reports
+- [x] Natural-language text in the video habits report (experimental)
+- [ ] The same for the other reports
 - [x] Team shape from match video (experimental)
 - [x] Habits of a team across several videos (experimental)
 - [ ] Trial on full matches of one team

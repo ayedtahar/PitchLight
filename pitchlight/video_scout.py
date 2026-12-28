@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 
 from . import video
+from .narrate import NarrationError, narrate
 from .scout import FEWEST_MATCHES, needed
 
 COLOURS = {
@@ -27,7 +28,7 @@ LONG_MATCH = 40 * 60  # seconds of video needed to compare the start and the end
 # measure: (margin, unit, statement when positive, advice, statement when negative, advice)
 MEASURES = {
     "height": (3, "m", "plays higher up the pitch than its opponents", "Look for the space behind their defence.",
-               "defends deeper than its opponents", "Expect the ball, and be patient against a low block."),
+               "defends deeper than its opponents", "You will often have the ball: be patient when you attack."),
     "length": (2, "m", "is more stretched from back to front than its opponents",
                "Play between their lines.",
                "is more compact from back to front than its opponents", "Avoid the middle and switch the play."),
@@ -38,11 +39,11 @@ MEASURES = {
     "territory": (0.08, "%", "has more play in the final third than in its own third",
                   "Prepare to defend near your box.",
                   "has more play in its own third than in the final third", "Press high: the play is often there."),
-    "late_height": (3, "m", "moves up in the last third of the match", "Keep fast players for the end.",
-                    "drops back in the last third of the match", "Push late."),
+    "late_height": (3, "m", "moves up in the last third of the match", "Keep fast players for the end of the match, to attack the space behind them.",
+                    "drops back in the last third of the match", "Attack with more players at the end of the match."),
     "late_length": (2, "m", "gets more stretched in the last third of the match",
                     "Attack between their lines late in the match.",
-                    "gets more compact in the last third of the match", "Try to make the difference early."),
+                    "gets more compact in the last third of the match", "Try to score early."),
 }
 
 
@@ -114,10 +115,14 @@ def habits(matches):
     return sorted(found, key=lambda h: -h["count"] / h["matches"]), tested
 
 
-def render(team, used, skipped, found, tested):
+def render(team, used, skipped, found, tested, story=None):
     lines = [f"# Video habits: team in {team}", "", f"{len(used)} matches used: {', '.join(used)}.", ""]
     if skipped:
         lines += ["Left out: " + "; ".join(f"{name} ({reason})" for name, reason in skipped) + ".", ""]
+    if story:
+        lines += ["## In short", "", story, "",
+                  "*Written by a language model from the table below. Its figures were checked against the table, "
+                  "its wording was not: the table is the reference.*", ""]
     lines += ["## Habits", ""]
     if found:
         lines += ["| The team... | How often | Average gap | Advice against it |", "|---|---|---|---|"]
@@ -147,6 +152,8 @@ def main():
     parser.add_argument("--shirt", action="append", default=[], metavar="VIDEO=COLOUR",
                         help="shirt worn in one match, when it differs (file name without extension)")
     parser.add_argument("--every", type=float, default=2.0, help="seconds between two frames (default 2)")
+    parser.add_argument("--narrate", action="store_true",
+                        help="add a short text written by a language model (see pitchlight/narrate.py)")
     parser.add_argument("--out", type=Path, default=Path("reports"), help="output folder")
     args = parser.parse_args()
 
@@ -182,7 +189,13 @@ def main():
 
     args.out.mkdir(parents=True, exist_ok=True)
     page = args.out / f"video-habits-{args.team.lstrip('#').lower()}.md"
-    page.write_text(render(args.team, used, skipped, *habits(matches)), encoding="utf-8")
+    (found, tested), story = habits(matches), None
+    if args.narrate:
+        try:
+            story = narrate(found)
+        except NarrationError as error:
+            print(f"Report written without the text: {error}", file=sys.stderr)
+    page.write_text(render(args.team, used, skipped, found, tested, story), encoding="utf-8")
     print(page)
 
 
