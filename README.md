@@ -54,6 +54,10 @@ python -m pitchlight.video match.mp4        # or a folder: one report per file
 
 It reads one frame every 2 seconds, drops close-ups, crowd shots and views where the pitch cannot be placed, and reports for both teams the height, length and width of the block and where the play was, in 15-minute periods.
 
+![A drawn match with the players PitchLight detects, and their positions on a pitch seen from above](docs/video-demo.gif)
+
+*The match is drawn, so no television footage is used, but the detections are PitchLight's own. On this scene it found 97% of the outfield players in view, with a median error of 0.2 m. Real footage is harder. The animation was made for this page: the tool itself writes a report and the picture below.*
+
 ![Where the players of two teams stood, as heat maps](docs/video-shape.png)
 
 *The picture that comes with the video report, here with invented data.*
