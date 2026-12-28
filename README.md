@@ -15,6 +15,7 @@ PitchLight turns match data into plain-language tactical advice for coaches and 
 | One StatsBomb match | Key numbers, passing networks, suggestions | `python -m pitchlight` |
 | A team in a StatsBomb tournament | Its habits, to prepare for it | `python -m pitchlight.scout` |
 | A match video | The shape of both teams | `python -m pitchlight.video` |
+| A passage of a match video | The same passage with a radar | `python -m pitchlight.radar` |
 | Several videos of one team | Its habits, with an optional written summary | `python -m pitchlight.video_scout` |
 
 ## Quick start
@@ -54,10 +55,6 @@ python -m pitchlight.video match.mp4        # or a folder: one report per file
 
 It reads one frame every 2 seconds, drops close-ups, crowd shots and views where the pitch cannot be placed, and reports for both teams the height, length and width of the block and where the play was, in 15-minute periods.
 
-![A drawn match with the players PitchLight detects, and their positions on a pitch seen from above](docs/video-demo.gif)
-
-*The match is drawn, so no television footage is used, but the detections are PitchLight's own. On this scene it found 97% of the outfield players in view, with a median error of 0.2 m. Real footage is harder. The animation was made for this page: the tool itself writes a report and the picture below.*
-
 ![Where the players of two teams stood, as heat maps](docs/video-shape.png)
 
 *The picture that comes with the video report, here with invented data.*
@@ -67,6 +64,18 @@ It reads one frame every 2 seconds, drops close-ups, crowd shots and views where
 - Replays filmed from the main camera are not recognised.
 - Without a graphics card, expect about 2 seconds per frame, so around an hour and a half for a full match.
 - Use only video you have the right to use.
+
+### See a passage with a radar (experimental)
+
+```bash
+python -m pitchlight.radar match.mp4 --start 12:30 --seconds 10
+```
+
+![A drawn match with the players PitchLight detects, and their positions on a radar below](docs/video-demo.gif)
+
+It makes a video with the players marked and a radar below, as in a video game. Close-ups and other views it cannot place leave the radar empty. Without a graphics card, 10 seconds take a few minutes; `--fps 5` halves that.
+
+*The match above is drawn, so no television footage is used, but the animation is what the command produced. On this scene, PitchLight found 97% of the outfield players in view, with a median error of 0.2 m before the radar steadies them. Real footage is harder. The referee is sometimes taken for a player, as you can see here.*
 
 ### Find a team's habits across several videos (experimental)
 
@@ -135,6 +144,7 @@ Conclusions come from written rules, so each one can be traced back to the data.
 - [x] Natural-language text in the video habits report (experimental)
 - [ ] The same for the other reports
 - [x] Team shape from match video (experimental)
+- [x] Radar video of a passage (experimental)
 - [x] Habits of a team across several videos (experimental)
 - [ ] Trial on full matches of one team
 
@@ -173,6 +183,7 @@ The tools, the models and the raw match data are not included in this repository
 | What | Used for | License | Commercial use |
 |---|---|---|---|
 | matplotlib, NumPy, SciPy, OpenCV, gdown | Everything / video | Permissive (PSF-style, BSD, Apache-2.0, MIT) | Yes |
+| [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg) | Radar | BSD-2-Clause; it downloads FFmpeg, a separate program under the GPL | Yes, following the GPL if you redistribute FFmpeg |
 | [StatsBomb Open Data](https://github.com/statsbomb/open-data) | Match and opponent reports | StatsBomb Public Data User Agreement | **No**, analysis included |
 | [Ultralytics](https://github.com/ultralytics/ultralytics) | Video | AGPL-3.0, or a paid license | Only under AGPL-3.0 terms, or with the paid license |
 | Player and pitch models from [Roboflow sports](https://github.com/roboflow/sports) | Video | AGPL-3.0, as stated in the model files | Same as Ultralytics |

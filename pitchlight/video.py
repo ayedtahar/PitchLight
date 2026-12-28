@@ -180,15 +180,26 @@ def read_frame(image, player_model, pitch_model):
     on_pitch = (feet > -2).all(axis=1) & (feet[:, 0] < LENGTH + 2) & (feet[:, 1] < WIDTH + 2)
     if on_pitch[players].mean() < 0.8:
         return None, "pitch not placed"
-    positions, colours = [], []
+    kept, positions, colours = [], [], []
     for i in players:
         colour = shirt_colour(image, boxes[i]) if on_pitch[i] else None
         if colour is not None:
+            kept.append(i)
             positions.append(feet[i])
             colours.append(colour)
     balls = [i for i, name in enumerate(names) if name == "ball" and on_pitch[i]]
-    ball = feet[max(balls, key=lambda i: scores[i])] if balls else None
-    return {"positions": np.array(positions), "colours": np.array(colours), "ball": ball, "match": match}, None
+    best = max(balls, key=lambda i: scores[i]) if balls else None
+    keepers = [i for i, name in enumerate(names) if name == "goalkeeper" and on_pitch[i]]
+    size = np.array([image.shape[1], image.shape[0]] * 2)  # boxes are given as shares of the picture
+    return {
+        "positions": np.array(positions),
+        "colours": np.array(colours),
+        "ball": None if best is None else feet[best],
+        "match": match,
+        "boxes": boxes[kept] / size,
+        "ball_box": None if best is None else boxes[best] / size,
+        "keepers": feet[keepers],
+    }, None
 
 
 def analyse(path, every, player_model, pitch_model):
