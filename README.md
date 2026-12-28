@@ -66,7 +66,7 @@ This has not yet been tried on several matches of the same team.
 Add `--narrate` for a short text a coach can read. It is written by a language model of your choice. By default that is a free one running on your own computer with [Ollama](https://ollama.com):
 
 ```bash
-ollama pull qwen2.5:3b
+ollama pull qwen2.5:7b      # 4.7 GB, once
 python -m pitchlight.video_scout matches/ --team red --narrate
 ```
 
@@ -150,4 +150,18 @@ The source code is released under the [MIT License](LICENSE).
 
 The MIT License does **not** cover StatsBomb data or anything derived from it, including `pitchlight/xt_grid.json`, `pitchlight/norms.json` and the contents of `reports/`. These remain subject to the [StatsBomb Public Data User Agreement](https://github.com/statsbomb/open-data/blob/master/LICENSE.pdf), which among other things forbids redistributing the data or commercially exploiting it or analysis derived from it, and requires published analysis to credit StatsBomb with their logo.
 
-The optional video module relies on [Ultralytics](https://github.com/ultralytics/ultralytics), which is licensed under AGPL-3.0, and on models published by [Roboflow](https://github.com/roboflow/sports). Check their terms before distributing or selling anything built on it.
+### Third-party tools, models and data
+
+The tools, the models and the raw match data are not included in this repository. This table is a summary, not legal advice: check the original terms.
+
+| What | Used for | License | Commercial use |
+|---|---|---|---|
+| matplotlib, NumPy, SciPy, OpenCV, gdown | Everything / video | Permissive (PSF-style, BSD, Apache-2.0, MIT) | Yes |
+| [StatsBomb Open Data](https://github.com/statsbomb/open-data) | Match and opponent reports | StatsBomb Public Data User Agreement | **No**, analysis included |
+| [Ultralytics](https://github.com/ultralytics/ultralytics) | Video | AGPL-3.0, or a paid license | Only under AGPL-3.0 terms, or with the paid license |
+| Player and pitch models from [Roboflow sports](https://github.com/roboflow/sports) | Video | AGPL-3.0, as stated in the model files | Same as Ultralytics |
+| [Qwen2.5 7B](https://github.com/QwenLM/Qwen3/tree/v2.5) | Optional written summary | Apache-2.0 | Yes |
+
+- **Video and AGPL-3.0.** The PitchLight source files are MIT. Once the video module runs with Ultralytics, the combination has to follow the AGPL-3.0: if you distribute it, or let people use it over a network, you must offer them the complete source code.
+- **Other sizes of Qwen2.5.** The 3B and 72B versions are not under Apache-2.0. Check their terms before using them.
+- **Your videos.** Rights to the footage are separate: use only video you are allowed to use.

@@ -7,7 +7,7 @@ Any server with an OpenAI-style chat API works. The default is a model running
 on this computer with Ollama, so nothing leaves it. Settings, as environment variables:
 
     PITCHLIGHT_LLM_URL     default http://localhost:11434/v1
-    PITCHLIGHT_LLM_MODEL   default qwen2.5:3b
+    PITCHLIGHT_LLM_MODEL   default qwen2.5:7b
     PITCHLIGHT_LLM_KEY     only for servers that need one
 """
 import json
@@ -17,7 +17,7 @@ import urllib.error
 import urllib.request
 
 URL = "http://localhost:11434/v1"
-MODEL = "qwen2.5:3b"
+MODEL = "qwen2.5:7b"
 ATTEMPTS = 3
 LONGEST = 70  # words for one habit
 
