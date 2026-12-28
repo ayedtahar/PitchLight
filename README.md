@@ -95,6 +95,10 @@ ollama pull qwen2.5:7b      # 4.7 GB, once
 python -m pitchlight.video_scout matches/ --team red --narrate
 ```
 
+![Habits report: a short text written by the language model, then the table it comes from](docs/habits-report.png)
+
+*The matches are invented, but the text in the green box is what the default model wrote from the table.*
+
 Any server with an OpenAI-style API works too: set `PITCHLIGHT_LLM_URL`, `PITCHLIGHT_LLM_MODEL` and, if needed, `PITCHLIGHT_LLM_KEY`. The model receives only the table of habits, never the video. A text with a figure that is not in the table is refused and asked for again; after three refusals the report is written without it. The wording itself is not checked, so the table stays the reference.
 
 The text is in English only: in French, the free models tried (`qwen2.5` 3b and 7b) changed the meaning of some habits.
