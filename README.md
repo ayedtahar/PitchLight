@@ -4,11 +4,22 @@
 
 PitchLight turns match data into plain-language tactical advice for coaches and fans who don't have an analyst. Every suggestion comes with the numbers behind it, so you can check it, challenge it or ignore it.
 
-> **Status: early version.** It analyses one match from StatsBomb Open Data with simple written rules that speak only when a team is unusual compared with the 2018 World Cup. The advice has not yet been reviewed by a football coach.
+> **Status: early version.** Reports from StatsBomb Open Data work on whole matches and tournaments. Reports from video are experimental and have only been tried on short clips. No football coach has reviewed the advice yet.
+
+| You have | You get | Command |
+|---|---|---|
+| One StatsBomb match | Key numbers, passing networks, suggestions | `python -m pitchlight` |
+| A team in a StatsBomb tournament | Its habits, to prepare for it | `python -m pitchlight.scout` |
+| A match video | The shape of both teams | `python -m pitchlight.video` |
+| Several videos of one team | Its habits, with an optional written summary | `python -m pitchlight.video_scout` |
 
 ## Quick start
 
+### Analyse one match
+
 ```bash
+git clone https://github.com/ayedtahar/PitchLight.git
+cd PitchLight
 pip install -r requirements.txt
 python -m pitchlight 8658     # 2018 World Cup final
 ```
@@ -23,20 +34,7 @@ python -m pitchlight.scout 43 106 France   # competition, season, team
 
 It reads every match of the tournament and lists what the team does nearly every time. See the [example opponent report](reports/scouting-france-43-106.md).
 
-## Why
-
-Football metrics are everywhere. Advice you can trust is not.
-
-Passing networks and expected goals describe what happened. A coach needs to know what to do about it, and why. PitchLight aims to close that gap.
-
-## What every suggestion will contain
-
-| Part | Question it answers |
-|---|---|
-| **Advice** | What should change? |
-| **Evidence** | Which numbers support it? |
-| **Confidence** | How much should you trust it? |
-| **Counterpoint** | What could prove it wrong? |
+Only matches in StatsBomb Open Data can be used. Competition and season numbers are in its [list of competitions](https://github.com/statsbomb/open-data/blob/master/data/competitions.json) (`competition_id`, `season_id`); match numbers are in `data/matches/<competition>/<season>.json` of the same repository (`match_id`).
 
 ### Measure team shape from video (experimental)
 
@@ -72,9 +70,26 @@ ollama pull qwen2.5:3b
 python -m pitchlight.video_scout matches/ --team red --narrate
 ```
 
-Any server with an OpenAI-style API works too: set `PITCHLIGHT_LLM_URL`, `PITCHLIGHT_LLM_MODEL` and, if needed, `PITCHLIGHT_LLM_KEY`. The model receives only the table of habits, never the video. A text with a figure that is not in the table is refused, and the report is then written without it. The wording itself is not checked, so the table stays the reference.
+Any server with an OpenAI-style API works too: set `PITCHLIGHT_LLM_URL`, `PITCHLIGHT_LLM_MODEL` and, if needed, `PITCHLIGHT_LLM_KEY`. The model receives only the table of habits, never the video. A text with a figure that is not in the table is refused and asked for again; after three refusals the report is written without it. The wording itself is not checked, so the table stays the reference.
 
 The text is in English only: in French, the free models tried (`qwen2.5` 3b and 7b) changed the meaning of some habits.
+
+## Why
+
+Football metrics are everywhere. Advice you can trust is not.
+
+Passing networks and expected goals describe what happened. A coach needs to know what to do about it, and why. PitchLight aims to close that gap.
+
+## What a match suggestion contains
+
+| Part | Question it answers |
+|---|---|
+| **Advice** | What should change? |
+| **Evidence** | Which numbers support it? |
+| **Confidence** | How much should you trust it? |
+| **Counterpoint** | What could prove it wrong? |
+
+Advice in the opponent and video reports is simpler: a habit, how often it was seen, and one line of advice.
 
 ## Analysis
 
@@ -84,15 +99,16 @@ The text is in English only: in French, the free models tried (`qwen2.5` 3b and 
 - **Pressing intensity (PPDA)**: how hard a team hunts the ball
 - **Opponent report**: the habits of a team across several matches
 - **Before and after**: what changed around goals, sendings off and substitutions
+- **Team shape from video**: height, length and width of the block, and where the play was
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    A[Match data] --> B[Metrics] --> C[Rules] --> D[Report with evidence]
+    A[Match data or video] --> B[Metrics] --> C[Rules] --> D[Report with evidence]
 ```
 
-The current version uses written rules, so each conclusion can be traced back to the data.
+Conclusions come from written rules, so each one can be traced back to the data. In match reports, a rule speaks only when a team is unusual compared with the 2018 World Cup. A language model is only used if you ask for it, to reword the habits found in videos.
 
 ## Roadmap
 
@@ -110,6 +126,8 @@ The current version uses written rules, so each conclusion can be traced back to
 
 One match is a small sample. Data does not show the coach's instructions, injuries or fatigue. PitchLight offers reasoned hypotheses, not verdicts.
 
+Video shows only the players on screen, and PitchLight does not know which team has the ball.
+
 ## Data
 
 Data provided by [StatsBomb](https://github.com/statsbomb/open-data), subject to their terms of use.
@@ -123,6 +141,8 @@ xG values are StatsBomb's. The xT grid is computed from the 64 matches of the 20
 ```bash
 python -m unittest
 ```
+
+Tests that need the video tools are skipped when those are not installed.
 
 ## License
 
