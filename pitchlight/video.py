@@ -286,26 +286,16 @@ def find_videos(paths):
 
 # ---------- report ----------
 
-def picture(frames, sides, colours, path):
+def picture(frames, sides, colours, path, note=""):
     """Where each team's players stood, both attacking to the right."""
-    import matplotlib
+    from . import plot
 
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    from matplotlib.patches import Rectangle
-
-    fig, axes = plt.subplots(1, 2, figsize=(15, 5.4))
-    for team, ax in enumerate(axes):
+    teams = []
+    for team in (0, 1):
         points = np.vstack([orient(f["teams"][team], s if team == 0 else not s) for f, s in zip(frames, sides)])
-        ax.hist2d(points[:, 0], points[:, 1], bins=(21, 14), range=((0, LENGTH), (0, WIDTH)), cmap="Greens")
-        for x, y, w, h in ((0, 0, LENGTH, WIDTH), (0, 13.84, 16.5, 40.32), (LENGTH - 16.5, 13.84, 16.5, 40.32)):
-            ax.add_patch(Rectangle((x, y), w, h, fill=False, color="#555555"))
-        ax.axvline(LENGTH / 2, color="#555555", lw=1)
-        ax.set(xlim=(0, LENGTH), ylim=(WIDTH, 0), xticks=[], yticks=[], aspect="equal")
-        ax.set_title(f"Team {'AB'[team]} (shirt {colours[team]}), attacking to the right")
-    fig.tight_layout()
-    fig.savefig(path, dpi=110)
-    plt.close(fig)
+        block = summarise(frames, team, sides)["shape"]
+        teams.append((f"Team {'AB'[team]}", colours[team], points, block and block["height"]))
+    plot.presence(teams, path, note)
 
 
 def render(name, frames, sides, colours, looked, dropped, every, period, image_name):

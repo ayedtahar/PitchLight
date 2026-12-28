@@ -4,6 +4,10 @@
 
 PitchLight turns match data into plain-language tactical advice for coaches and fans who don't have an analyst. Every suggestion comes with the numbers behind it, so you can check it, challenge it or ignore it.
 
+![Passing networks of the 2018 World Cup final, France and Croatia](reports/8658-passing-networks.png)
+
+*Passing networks of the 2018 World Cup final, as drawn by PitchLight.*
+
 > **Status: early version.** Reports from StatsBomb Open Data work on whole matches and tournaments. Reports from video are experimental and have only been tried on short clips. No football coach has reviewed the advice yet.
 
 | You have | You get | Command |
@@ -26,6 +30,8 @@ python -m pitchlight 8658     # 2018 World Cup final
 
 The report and the passing networks are written to `reports/`. See the [example report](reports/8658.md).
 
+![Two suggestions for France, each with evidence, confidence and a counterpoint](docs/match-report.png)
+
 ### Prepare for an opponent
 
 ```bash
@@ -33,6 +39,8 @@ python -m pitchlight.scout 43 106 France   # competition, season, team
 ```
 
 It reads every match of the tournament and lists what the team does nearly every time. See the [example opponent report](reports/scouting-france-43-106.md).
+
+![Opponent report on France at the 2022 World Cup: team habits and players to watch](docs/opponent-report.png)
 
 Only matches in StatsBomb Open Data can be used. Competition and season numbers are in its [list of competitions](https://github.com/statsbomb/open-data/blob/master/data/competitions.json) (`competition_id`, `season_id`); match numbers are in `data/matches/<competition>/<season>.json` of the same repository (`match_id`).
 
@@ -45,6 +53,10 @@ python -m pitchlight.video match.mp4        # or a folder: one report per file
 ```
 
 It reads one frame every 2 seconds, drops close-ups, crowd shots and views where the pitch cannot be placed, and reports for both teams the height, length and width of the block and where the play was, in 15-minute periods.
+
+![Where the players of two teams stood, as heat maps](docs/video-shape.png)
+
+*The picture that comes with the video report, here with invented data.*
 
 - It needs the usual television view: a high camera on the side of the pitch. Footage filmed from the stands with zoom is rejected.
 - It has only been tried on five 30-second television clips, never on a full match.
@@ -148,7 +160,7 @@ Tests that need the video tools are skipped when those are not installed.
 
 The source code is released under the [MIT License](LICENSE).
 
-The MIT License does **not** cover StatsBomb data or anything derived from it, including `pitchlight/xt_grid.json`, `pitchlight/norms.json` and the contents of `reports/`. These remain subject to the [StatsBomb Public Data User Agreement](https://github.com/statsbomb/open-data/blob/master/LICENSE.pdf), which among other things forbids redistributing the data or commercially exploiting it or analysis derived from it, and requires published analysis to credit StatsBomb with their logo.
+The MIT License does **not** cover StatsBomb data or anything derived from it, including `pitchlight/xt_grid.json`, `pitchlight/norms.json`, the contents of `reports/`, and `docs/match-report.png` and `docs/opponent-report.png`. These remain subject to the [StatsBomb Public Data User Agreement](https://github.com/statsbomb/open-data/blob/master/LICENSE.pdf), which among other things forbids redistributing the data or commercially exploiting it or analysis derived from it, and requires published analysis to credit StatsBomb with their logo.
 
 ### Third-party tools, models and data
 
