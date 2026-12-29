@@ -1,198 +1,193 @@
 # PitchLight
 
-**Football match analysis that shows its evidence.**
+**Understand a football match, and prepare for the next one.**
 
-PitchLight turns match data into plain-language tactical advice for coaches and fans who don't have an analyst. Every suggestion comes with the numbers behind it, so you can check it, challenge it or ignore it.
+![A football match with every player marked, and the same players seen from above](docs/video-demo.gif)
 
-![Passing networks of the 2018 World Cup final, France and Croatia](reports/8658-passing-networks.png)
+*PitchLight finds the players in a drawn match, and shows them from above.*
 
-*Passing networks of the 2018 World Cup final, as drawn by PitchLight.*
+Professional clubs pay analysts to study matches. PitchLight is a free tool that does a small part of that work for everyone else. You give it a match, and it writes a short report in plain English: what happened, what to change, and how sure it is.
 
-> **Status: early version.** Reports from StatsBomb Open Data work on whole matches and tournaments. Reports from video are experimental and have only been tried on short clips. No football coach has reviewed the advice yet.
+You do not need to know football tactics or programming. Just follow the steps.
 
-| You have | You get | Command |
+## What can it do?
+
+| Your question | Go to | You need |
 |---|---|---|
-| One StatsBomb match | Key numbers, passing networks, suggestions | `python -m pitchlight` |
-| A team in a StatsBomb tournament | Its habits, to prepare for it | `python -m pitchlight.scout` |
-| A match video | The shape of both teams | `python -m pitchlight.video` |
-| A passage of a match video | The same passage with a radar | `python -m pitchlight.radar` |
-| Several videos of one team | Its habits, with an optional written summary | `python -m pitchlight.video_scout` |
+| What happened in this match? | [1. Understand a match](#1-understand-a-match) | Internet |
+| How does our next opponent play? | [2. Prepare for an opponent](#2-prepare-for-an-opponent) | Internet |
+| Where was everybody on the pitch? | [3. See the match from above](#3-see-the-match-from-above) | A video |
+| How did the two teams stand? | [4. Compare two teams on video](#4-compare-two-teams-on-video) | A video |
+| What does a team always do? | [5. Find a team's habits on video](#5-find-a-teams-habits-on-video) | 4 videos or more |
 
-## Quick start
+Start with number 1. It takes a minute once PitchLight is installed.
 
-### Analyse one match
+## Install it (once)
 
-```bash
-git clone https://github.com/ayedtahar/PitchLight.git
-cd PitchLight
-pip install -r requirements.txt
-python -m pitchlight 8658     # 2018 World Cup final
+**1. Install Python**, the free program that runs PitchLight. Download it from [python.org](https://www.python.org/downloads/) and open the file. On Windows, tick **Add python.exe to PATH** on the first screen.
+
+**2. Download PitchLight.** [Click here for the ZIP file](https://github.com/ayedtahar/PitchLight/archive/refs/heads/main.zip), then unzip it. Open the folders until you see a file called `README.md`.
+
+**3. Open a command window in that folder.** This is a window where you type instructions instead of clicking.
+
+- **Windows:** click the address bar at the top of the folder, type `cmd` and press Enter.
+- **Mac:** right-click the folder and choose **Services**, then **New Terminal at Folder**.
+
+**4. Type this line and press Enter.** It downloads what PitchLight needs.
+
+```
+python -m pip install -r requirements.txt
 ```
 
-The report and the passing networks are written to `reports/`. See the [example report](reports/8658.md).
+> On a Mac, type `python3` instead of `python`, here and in every line below.
 
-![Two suggestions for France, each with evidence, confidence and a counterpoint](docs/match-report.png)
+That's it. Next time, you only need step 3.
 
-### Prepare for an opponent
+## 1. Understand a match
 
-```bash
-python -m pitchlight.scout 43 106 France   # competition, season, team
+**What is it for?** The score does not tell you how the match was played. This helps you see it.
+
+**Type this:**
+
+```
+python -m pitchlight 8658
 ```
 
-It reads every match of the tournament and lists what the team does nearly every time. See the [example opponent report](reports/scouting-france-43-106.md).
+`8658` is the number of the 2018 World Cup final. Here are others to try:
 
-![Opponent report on France at the 2022 World Cup: team habits and players to watch](docs/opponent-report.png)
+| Match | Number |
+|---|---|
+| Argentina - France, 2022 World Cup final | `3869685` |
+| Spain - England, Euro 2024 final | `3943043` |
+| Spain - England, 2023 Women's World Cup final | `3906390` |
 
-Only matches in StatsBomb Open Data can be used. Competition and season numbers are in its [list of competitions](https://github.com/statsbomb/open-data/blob/master/data/competitions.json) (`competition_id`, `season_id`); match numbers are in `data/matches/<competition>/<season>.json` of the same repository (`match_id`).
+**You get** a report and a picture, in the folder called `reports`.
 
-### Measure team shape from video (experimental)
+![Who passed to whom in the 2018 World Cup final](reports/8658-passing-networks.png)
 
-```bash
-pip install -r requirements-video.txt
-python scripts/get_models.py                # about 280 MB, once
-python -m pitchlight.video match.mp4        # or a folder: one report per file
+**How to read it:** each circle is a player, and each line shows passes between two players. A big circle or a thick line means many passes. Here, Croatia (red) passed a lot, with Brozović at the centre of everything. France (blue) passed much less, and still won.
+
+The report then gives advice. Each piece comes with its proof, how sure it is, and a reason to doubt it.
+
+![Two pieces of advice for France](docs/match-report.png)
+
+## 2. Prepare for an opponent
+
+**What is it for?** One match can be luck. If a team does the same thing in nearly every match, you can prepare for it.
+
+**Type this:**
+
+```
+python -m pitchlight.scout 43 106 France
 ```
 
-It reads one frame every 2 seconds, drops close-ups, crowd shots and views where the pitch cannot be placed, and reports for both teams the height, length and width of the block and where the play was, in 15-minute periods.
+`43 106` means the 2022 World Cup. For Euro 2024, use `55 282`, with `Spain` for example.
 
-![Where the players of two teams stood, as heat maps](docs/video-shape.png)
+**You get** the team's habits, what to do against them, and the players to watch.
 
-*The picture that comes with the video report, here with invented data.*
+![Report on France at the 2022 World Cup](docs/opponent-report.png)
 
-- It needs the usual television view: a high camera on the side of the pitch. Footage filmed from the stands with zoom is rejected.
-- It has only been tried on five 30-second television clips, never on a full match.
-- Replays filmed from the main camera are not recognised.
-- Without a graphics card, expect about 2 seconds per frame, so around an hour and a half for a full match.
-- Use only video you have the right to use.
+**How to read it:** "above in 7 of 7" means it happened in all seven matches. Here, half of France's danger came from their left, so the advice is to protect your right.
 
-### See a passage with a radar (experimental)
+## Use your own videos
 
-```bash
+Parts 3, 4 and 5 work with a video file. They are **new and still being tested**.
+
+**The video must be filmed like on television:** from the side of the pitch, high up, with a wide view. Use only videos you are allowed to use.
+
+**Install the video tools (once).** It is a big download, so give it time.
+
+```
+python -m pip install -r requirements-video.txt
+python scripts/get_models.py
+```
+
+Then copy your video into the PitchLight folder. Below, replace `match.mp4` with the name of your file.
+
+## 3. See the match from above
+
+**What is it for?** To show players where everybody was, as on the small map in a video game.
+
+**Type this:**
+
+```
 python -m pitchlight.radar match.mp4 --start 12:30 --seconds 10
 ```
 
-![A drawn match with the players PitchLight detects, and their positions on a radar below](docs/video-demo.gif)
+It takes 10 seconds of the match, starting at 12 minutes 30. Expect to wait a few minutes.
 
-It makes a video with the players marked and a radar below, as in a video game. Close-ups and other views it cannot place leave the radar empty. Without a graphics card, 10 seconds take a few minutes; `--fps 5` halves that.
+**You get** a video like the one at the top of this page.
 
-*The match above is drawn, so no television footage is used, but the animation is what the command produced. On this scene, PitchLight found 97% of the outfield players in view, with a median error of 0.2 m before the radar steadies them. Real footage is harder. The referee is sometimes taken for a player, as you can see here.*
+**How to read it:** each dot is a player, in the colour of the shirt. The yellow dot is the ball, when PitchLight can see it.
 
-### Find a team's habits across several videos (experimental)
+## 4. Compare two teams on video
 
-```bash
-python -m pitchlight.video_scout matches/ --team red
-python -m pitchlight.video_scout matches/ --team red --shirt match3=white   # another shirt that day
+**What is it for?** To see whether a team plays close to its own goal or far from it, and whether its players stay together or spread out.
+
+**Type this:**
+
+```
+python -m pitchlight.video match.mp4
 ```
 
-One video per match, at least four matches. The team is found by its shirt colour; a match where that is unclear is left out and the colours seen are listed, so you can give the right one with `--shirt`. Each video is processed once and its measurements are kept in `.cache/video`.
+A full match can take an hour and a half or more. You can leave the computer working.
 
-This has not yet been tried on several matches of the same team.
+**You get** a table and this picture.
 
-Add `--narrate` for a short text a coach can read. It is written by a language model of your choice. By default that is a free one running on your own computer with [Ollama](https://ollama.com):
+![Where the players of two teams stood](docs/video-shape.png)
 
-```bash
-ollama pull qwen2.5:7b      # 4.7 GB, once
-python -m pitchlight.video_scout matches/ --team red --narrate
+**How to read it:** the brighter the green, the more often players were there. Both teams attack to the right. Here, team A plays high up the pitch and team B stays near its own goal. *(Invented match.)*
+
+## 5. Find a team's habits on video
+
+**What is it for?** The same as part 2, for a team you have filmed yourself: your next opponent, or your own team.
+
+Put **at least 4 matches** of that team in a folder called `matches`, one video per match.
+
+**Type this**, with the colour of the team's shirt:
+
+```
+python -m pitchlight.video_scout matches --team red
 ```
 
-![Habits report: a short text written by the language model, then the table it comes from](docs/habits-report.png)
+**You get** what the team does in nearly every match, and what to do against it.
 
-*The matches are invented, but the text in the green box is what the default model wrote from the table.*
+![Habits of a team, with a short text at the top](docs/habits-report.png)
 
-Any server with an OpenAI-style API works too: set `PITCHLIGHT_LLM_URL`, `PITCHLIGHT_LLM_MODEL` and, if needed, `PITCHLIGHT_LLM_KEY`. The model receives only the table of habits, never the video. A text with a figure that is not in the table is refused and asked for again; after three refusals the report is written without it. The wording itself is not checked, so the table stays the reference.
+**How to read it:** the table shows each habit and the advice. The text in the green box is optional. It is written by an artificial intelligence that runs on your own computer: [see how to add it](docs/details.md#find-a-teams-habits-across-several-videos-experimental). *(Invented matches.)*
 
-The text is in English only: in French, the free models tried (`qwen2.5` 3b and 7b) changed the meaning of some habits.
+## Words you will meet
 
-## Why
-
-Football metrics are everywhere. Advice you can trust is not.
-
-Passing networks and expected goals describe what happened. A coach needs to know what to do about it, and why. PitchLight aims to close that gap.
-
-## What a match suggestion contains
-
-| Part | Question it answers |
+| Word | Meaning |
 |---|---|
-| **Advice** | What should change? |
-| **Evidence** | Which numbers support it? |
-| **Confidence** | How much should you trust it? |
-| **Counterpoint** | What could prove it wrong? |
+| **xG** (expected goals) | How many goals a team's chances were worth. More goals than xG: good finishing, or luck. |
+| **xT** (expected threat) | How much a pass or a run brought the ball closer to a goal. |
+| **PPDA** | How many passes a team lets the opponent make before trying to win the ball back. Low means it chases the ball hard. |
+| **Block** | The team seen as a group. A "low block" stays near its own goal. |
 
-Advice in the opponent and video reports is simpler: a habit, how often it was seen, and one line of advice.
+## If something goes wrong
 
-## Analysis
+| You see | Do this |
+|---|---|
+| `python` is not recognized, or not found | On a Mac, type `python3`. On Windows, install Python again and tick **Add python.exe to PATH**. |
+| `No module named pitchlight` | The command window is not in the right folder. Do step 3 of the installation again. |
+| `No module named` followed by another name | Do step 4 of the installation again. |
+| `No video found` | Check that the video is in the PitchLight folder, and that you typed its full name. |
+| `No usable picture` | The video is too close to the players, or not filmed from the side. |
+| The report looks like plain text with symbols | This is normal: the files ending in `.md` open in any text editor. |
 
-- **Passing networks**: who connects with whom, and who is isolated
-- **Expected goals (xG)**: the quality of the chances, beyond the scoreline
-- **Expected threat (xT)**: which passes and carries actually create danger
-- **Pressing intensity (PPDA)**: how hard a team hunts the ball
-- **Opponent report**: the habits of a team across several matches
-- **Before and after**: what changed around goals, sendings off and substitutions
-- **Team shape from video**: height, length and width of the block, and where the play was
+## Good to know
 
-## How it works
+- **It gives ideas, not certainties.** No football coach has checked the advice yet.
+- **Parts 1 and 2 only know the matches that StatsBomb shares for free**, not last night's game. [Find other matches](docs/details.md#prepare-for-an-opponent).
+- **Parts 3, 4 and 5 have only been tried on short clips**, never on a full match.
 
-```mermaid
-flowchart LR
-    A[Match data or video] --> B[Metrics] --> C[Rules] --> D[Report with evidence]
-```
+Want the technical side? Read [PitchLight in detail](docs/details.md).
 
-Conclusions come from written rules, so each one can be traced back to the data. In match reports, a rule speaks only when a team is unusual compared with the 2018 World Cup. A language model is only used if you ask for it, to reword the habits found in videos.
+## Credits and license
 
-## Roadmap
-
-- [x] Load a match from StatsBomb open data
-- [x] Passing network, xG and xT
-- [x] Single-match report with evidence and confidence levels
-- [ ] Review of the advice by a football coach
-- [x] Natural-language text in the video habits report (experimental)
-- [ ] The same for the other reports
-- [x] Team shape from match video (experimental)
-- [x] Radar video of a passage (experimental)
-- [x] Habits of a team across several videos (experimental)
-- [ ] Trial on full matches of one team
-
-## Limits
-
-One match is a small sample. Data does not show the coach's instructions, injuries or fatigue. PitchLight offers reasoned hypotheses, not verdicts.
-
-Video shows only the players on screen, and PitchLight does not know which team has the ball.
-
-## Data
-
-Data provided by [StatsBomb](https://github.com/statsbomb/open-data), subject to their terms of use.
+Match data provided by StatsBomb.
 
 <img src="https://raw.githubusercontent.com/statsbomb/open-data/master/img/SB%20-%20Icon%20Lockup%20-%20Colour%20positive.png" alt="StatsBomb" width="220">
 
-xG values are StatsBomb's. The xT grid is computed from the 64 matches of the 2018 World Cup (`python scripts/train_xt.py`), including the final shown in the example. The tournament norms come from the same matches (`python scripts/train_norms.py`).
-
-## Tests
-
-```bash
-python -m unittest
-```
-
-Tests that need the video tools are skipped when those are not installed.
-
-## License
-
-The source code is released under the [MIT License](LICENSE).
-
-The MIT License does **not** cover StatsBomb data or anything derived from it, including `pitchlight/xt_grid.json`, `pitchlight/norms.json`, the contents of `reports/`, and `docs/match-report.png` and `docs/opponent-report.png`. These remain subject to the [StatsBomb Public Data User Agreement](https://github.com/statsbomb/open-data/blob/master/LICENSE.pdf), which among other things forbids redistributing the data or commercially exploiting it or analysis derived from it, and requires published analysis to credit StatsBomb with their logo.
-
-### Third-party tools, models and data
-
-The tools, the models and the raw match data are not included in this repository. This table is a summary, not legal advice: check the original terms.
-
-| What | Used for | License | Commercial use |
-|---|---|---|---|
-| matplotlib, NumPy, SciPy, OpenCV, gdown | Everything / video | Permissive (PSF-style, BSD, Apache-2.0, MIT) | Yes |
-| [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg) | Radar | BSD-2-Clause; it downloads FFmpeg, a separate program under the GPL | Yes, following the GPL if you redistribute FFmpeg |
-| [StatsBomb Open Data](https://github.com/statsbomb/open-data) | Match and opponent reports | StatsBomb Public Data User Agreement | **No**, analysis included |
-| [Ultralytics](https://github.com/ultralytics/ultralytics) | Video | AGPL-3.0, or a paid license | Only under AGPL-3.0 terms, or with the paid license |
-| Player and pitch models from [Roboflow sports](https://github.com/roboflow/sports) | Video | AGPL-3.0, as stated in the model files | Same as Ultralytics |
-| [Qwen2.5 7B](https://github.com/QwenLM/Qwen3/tree/v2.5) | Optional written summary | Apache-2.0 | Yes |
-
-- **Video and AGPL-3.0.** The PitchLight source files are MIT. Once the video module runs with Ultralytics, the combination has to follow the AGPL-3.0: if you distribute it, or let people use it over a network, you must offer them the complete source code.
-- **Other sizes of Qwen2.5.** The 3B and 72B versions are not under Apache-2.0. Check their terms before using them.
-- **Your videos.** Rights to the footage are separate: use only video you are allowed to use.
+The code is free to use under the [MIT License](LICENSE). The StatsBomb data, and the reports made from it, **cannot be used to make money**. The video tools have their own rules: [see all licenses](docs/details.md#license).
