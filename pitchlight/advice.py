@@ -20,6 +20,8 @@ class Advice:
     confidence: str
     counterpoint: str
     strength: float  # share of tournament performances that are less extreme
+    plain: str = ""  # the evidence without jargon
+    figure: str = ""  # the figure that matters most in it
 
 
 def confidence(strength):
@@ -44,6 +46,9 @@ def lopsided_attack(team, opponent, stats, norms):
         confidence(strength),
         "The imbalance may be the plan, to target a weak defender or to protect a full-back.",
         strength,
+        f"Only {value:.0%} of {team}'s danger started in the {weak} part of the pitch. For the least used part "
+        f"of the pitch, {benchmarks.median(norms['weak_lane']):.0%} is usual.",
+        f"{value:.0%}",
     )
 
 
@@ -67,6 +72,9 @@ def key_connector(team, opponent, stats, norms):
         confidence(strength),
         "Marking one player frees space elsewhere, and a high pass count does not mean dangerous passes.",
         strength,
+        f"{name} played or received {value:.0%} of {team}'s completed passes, against "
+        f"{benchmarks.median(norms['connector_share']):.0%} usually for the busiest midfielder or forward of a team.",
+        f"{value:.0%}",
     )
 
 
@@ -86,6 +94,9 @@ def sterile_possession(team, opponent, stats, norms):
         confidence(strength),
         "A team that is behind often has to shoot from anywhere against a packed defence.",
         strength,
+        f"{team} made {stats['pass_share']:.0%} of all passes and had {stats['shots']} shots, but an average shot "
+        f"had only a {value:.0%} chance of going in. {benchmarks.median(norms['xg_per_shot']):.0%} is usual.",
+        f"{value:.0%}",
     )
 
 
@@ -105,6 +116,9 @@ def passive_press(team, opponent, stats, norms):
         confidence(strength),
         "Sitting deep can be deliberate, especially when leading or looking to counter-attack.",
         strength,
+        f"{team} tried to win the ball back only after {value:.1f} passes of {opponent} on average. "
+        f"{benchmarks.median(norms['ppda']):.1f} is usual.",
+        f"{value:.1f}",
     )
 
 
@@ -116,7 +130,7 @@ def scoreline_gap(team, opponent, stats, norms):
     own = stats["goals"] - stats["own_goals_for"]
     if own > stats["xg"]:
         title = "Do not count on finishing like this again"
-        counter = "Excellent finishers can beat xG for a long time, but one match cannot show it."
+        counter = "Excellent finishers can score more than their chances are worth for a long time, but one match cannot show it."
     else:
         title = "Keep creating: the goals did not follow the chances"
         counter = "Repeatedly missing good chances can also be a real finishing problem."
@@ -128,6 +142,8 @@ def scoreline_gap(team, opponent, stats, norms):
         confidence(strength),
         counter,
         strength,
+        f"{team} scored {own} goals. Their chances were worth {stats['xg']:.2f} goals.",
+        f"{stats['xg']:.2f}",
     )
 
 

@@ -33,7 +33,7 @@ python scripts/get_models.py                # about 280 MB, once
 python -m pitchlight.video match.mp4        # or a folder: one report per file
 ```
 
-It reads one frame every 2 seconds, drops close-ups, crowd shots and views where the pitch cannot be placed, and reports for both teams the height, length and width of the block and where the play was, in 15-minute periods.
+It reads one frame every 2 seconds, drops close-ups, crowd shots and views where the pitch cannot be placed, and reports for both teams the height, length and width of the block and where the play was, in 15-minute periods. It then lists what clearly sets each team apart from the other, with one line of advice.
 
 - It needs the usual television view: a high camera on the side of the pitch. Footage filmed from the stands with zoom is rejected.
 - It has only been tried on five 30-second television clips, never on a full match.
@@ -62,16 +62,27 @@ One video per match, at least four matches. The team is found by its shirt colou
 
 This has not yet been tried on several matches of the same team.
 
-Add `--narrate` for a short text a coach can read. It is written by a language model of your choice. By default that is a free one running on your own computer with [Ollama](https://ollama.com):
+### Put the advice into words
+
+Add `--narrate` to any report command (match, opponent, video or video habits) for a short text at the top. It is written by a language model of your choice. By default that is a free one running on your own computer with [Ollama](https://ollama.com):
 
 ```bash
 ollama pull qwen2.5:7b      # 4.7 GB, once
-python -m pitchlight.video_scout matches/ --team red --narrate
+python -m pitchlight 8658 --narrate
 ```
 
-Any server with an OpenAI-style API works too: set `PITCHLIGHT_LLM_URL`, `PITCHLIGHT_LLM_MODEL` and, if needed, `PITCHLIGHT_LLM_KEY`. The model receives only the table of habits, never the video. A text with a figure that is not in the table is refused and asked for again; after three refusals the report is written without it. The wording itself is not checked, so the table stays the reference.
+Any server with an OpenAI-style API works too: set `PITCHLIGHT_LLM_URL`, `PITCHLIGHT_LLM_MODEL` and, if needed, `PITCHLIGHT_LLM_KEY`.
 
-The text is in English only: in French, the free models tried (`qwen2.5` 3b and 7b) changed the meaning of some habits.
+The model finds nothing itself: it receives one finding at a time, already with its advice, and never the data or the video. A text is refused if it:
+
+- changes, adds or leaves out the main figure, or turns a value into a difference;
+- does not contain the advice word for word, or drops the counterpoint;
+- brings in a name or several words that are not in the finding;
+- mixes up "your" team and the other one.
+
+It is then asked for again. After three refusals, the finding is used as it is. These checks catch the mistakes seen so far, not every possible one, so the tables stay the reference.
+
+The text is in English only: in French, the free models tried (`qwen2.5` 3b and 7b) changed the meaning of some habits. The examples were produced with the default model on another local server, not with Ollama itself.
 
 ## Why
 
@@ -107,7 +118,7 @@ flowchart LR
     A[Match data or video] --> B[Metrics] --> C[Rules] --> D[Report with evidence]
 ```
 
-Conclusions come from written rules, so each one can be traced back to the data. In match reports, a rule speaks only when a team is unusual compared with the 2018 World Cup. A language model is only used if you ask for it, to reword the habits found in videos.
+Conclusions come from written rules, so each one can be traced back to the data. In match reports, a rule speaks only when a team is unusual compared with the 2018 World Cup. A language model is only used if you ask for it, to put the findings into words.
 
 ## Roadmap
 

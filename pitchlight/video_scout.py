@@ -12,8 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import video
-from .narrate import NarrationError, narrate
+from . import narrate, video
 from .scout import FEWEST_MATCHES, needed
 
 COLOURS = {
@@ -114,15 +113,65 @@ def habits(matches):
             })
     return sorted(found, key=lambda h: -h["count"] / h["matches"]), tested
 
+FIGURES = {
+    "height": "{0} from its own goal on average, against {1} for the other team",
+    "length": "{0} from front to back, against {1} for the other team",
+    "width": "{0} from side to side, against {1} for the other team",
+    "side": "{0} of the play was there, against {1} on the other side",
+    "territory": "{0} of the play was there, against {1} at the other end",
+}
 
-def render(team, used, skipped, found, tested, story=None):
+
+def stands_out(frames, sides, limit=3):
+    """How each team differed from the other in one match: (team, seen, advice against it, main figure)."""
+    both = [video.summarise(frames, team, sides) for team in (0, 1)]
+    result = []
+    for team in (0, 1):
+        own, other, rows = both[team], both[1 - team], []
+        pairs = {}
+        if own["shape"] and other["shape"]:
+            pairs = {key: (own["shape"][key], other["shape"][key]) for key in ("height", "length", "width")}
+        pairs["side"] = own["lanes"][0], own["lanes"][2]
+        pairs["territory"] = own["thirds"][2], own["thirds"][0]
+        for key, (mine, against) in pairs.items():
+            margin, unit, up, up_advice, down, down_advice = MEASURES[key]
+            if abs(mine - against) < margin:
+                continue
+            higher = mine > against
+            if unit == "%" and not higher:  # say the larger share first, like the sentence does
+                mine, against = against, mine
+            mine, against = (f"{v:.0f} m" if unit == "m" else f"{v:.0%}" for v in (mine, against))
+            statement = (up if higher else down).replace("its opponents", "the other team")
+            rows.append((team, f"{statement}: {FIGURES[key].format(mine, against)}", up_advice if higher else down_advice, mine))
+        result += rows[:limit]
+    return result
+
+
+def match_points(rows):
+    """What a language model may put into words about one match."""
+    return [
+        (f"Against team {name}",
+         [narrate.Point(f"a coach whose team will soon play against team {name}", f"In one match, team {name} {seen}.",
+                        advice, figure) for team, seen, advice, figure in rows if team == number])
+        for number, name in enumerate("AB")
+    ]
+
+
+def points(found):
+    """What a language model may put into words about a team's habits."""
+    return [(None, [
+        narrate.Point("a coach whose team will soon play against this opponent",
+                      f"The opponent {h['statement']} in {h['count']} of {h['matches']} matches. "
+                      f"The average gap is {h['gap']}.", h["advice"], f"{h['count']} of {h['matches']}")
+        for h in found
+    ])]
+
+
+def render(team, used, skipped, found, tested, story=()):
     lines = [f"# Video habits: team in {team}", "", f"{len(used)} matches used: {', '.join(used)}.", ""]
     if skipped:
         lines += ["Left out: " + "; ".join(f"{name} ({reason})" for name, reason in skipped) + ".", ""]
-    if story:
-        lines += ["## In short", "", story, "",
-                  "*Written by a language model from the table below. Its figures were checked against the table, "
-                  "its wording was not: the table is the reference.*", ""]
+    lines += story
     lines += ["## Habits", ""]
     if found:
         lines += ["| The team... | How often | Average gap | Advice against it |", "|---|---|---|---|"]
@@ -152,8 +201,7 @@ def main():
     parser.add_argument("--shirt", action="append", default=[], metavar="VIDEO=COLOUR",
                         help="shirt worn in one match, when it differs (file name without extension)")
     parser.add_argument("--every", type=float, default=2.0, help="seconds between two frames (default 2)")
-    parser.add_argument("--narrate", action="store_true",
-                        help="add a short text written by a language model (see pitchlight/narrate.py)")
+    narrate.add_option(parser)
     parser.add_argument("--out", type=Path, default=Path("reports"), help="output folder")
     args = parser.parse_args()
 
@@ -189,12 +237,8 @@ def main():
 
     args.out.mkdir(parents=True, exist_ok=True)
     page = args.out / f"video-habits-{args.team.lstrip('#').lower()}.md"
-    (found, tested), story = habits(matches), None
-    if args.narrate:
-        try:
-            story = narrate(found)
-        except NarrationError as error:
-            print(f"Report written without the text: {error}", file=sys.stderr)
+    found, tested = habits(matches)
+    story = narrate.section(points(found)) if args.narrate else []
     page.write_text(render(args.team, used, skipped, found, tested, story), encoding="utf-8")
     print(page)
 

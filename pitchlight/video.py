@@ -309,7 +309,7 @@ def picture(frames, sides, colours, path, note=""):
     plot.presence(teams, path, note)
 
 
-def render(name, frames, sides, colours, looked, dropped, every, period, image_name):
+def render(name, frames, sides, colours, looked, dropped, every, period, image_name, rows=(), story=()):
     share = len(frames) / looked
     lines = [
         f"# Video report: {name}",
@@ -320,7 +320,14 @@ def render(name, frames, sides, colours, looked, dropped, every, period, image_n
     ]
     if dropped:
         lines.append("Dropped: " + ", ".join(f"{count} {reason}" for reason, count in sorted(dropped.items())) + ".")
-    lines += ["", f"![Positions]({image_name})", ""]
+    lines += ["", *story, f"![Positions]({image_name})", "", "## What stands out", ""]
+    if rows:
+        lines += ["| Team | In this match, it... | If you play against it |", "|---|---|---|"]
+        lines += [f"| {'AB'[team]} | {seen} | {advice} |" for team, seen, advice, _ in rows]
+        lines += ["", "One match is a small sample: look for the same thing in others before relying on it."]
+    else:
+        lines.append("The two teams did not differ clearly.")
+    lines.append("")
     last = max(f["time"] for f in frames)
     spans = [("Whole video", 0, float("inf"))]
     if last > period:
@@ -359,11 +366,14 @@ def render(name, frames, sides, colours, looked, dropped, every, period, image_n
 
 
 def main():
+    from . import narrate, video_scout
+
     parser = argparse.ArgumentParser(prog="pitchlight.video", description="Measure team shape from match video.")
     parser.add_argument("videos", nargs="+", type=Path, help="video files, or folders of videos")
     parser.add_argument("--every", type=float, default=2.0, help="seconds between two frames (default 2)")
     parser.add_argument("--period", type=float, default=15.0, help="minutes per row of the tables (default 15)")
     parser.add_argument("--out", type=Path, default=Path("reports"), help="output folder")
+    narrate.add_option(parser)
     args = parser.parse_args()
 
     files, models = find_videos(args.videos), []
@@ -376,8 +386,10 @@ def main():
         sides, colours = attacking_right(frames), [colour_code(c) for c in centres]
         image, page = args.out / f"video-{path.stem}.png", args.out / f"video-{path.stem}.md"
         picture(frames, sides, colours, image)
+        rows = video_scout.stands_out(frames, sides)
+        story = narrate.section(video_scout.match_points(rows)) if args.narrate else []
         page.write_text(render(path.stem, frames, sides, colours, looked, dropped, args.every,
-                               args.period * 60, image.name), encoding="utf-8")
+                               args.period * 60, image.name, rows, story), encoding="utf-8")
         print(page)
 
 

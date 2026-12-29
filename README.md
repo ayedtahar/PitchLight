@@ -71,6 +71,14 @@ The report then gives advice. Each piece comes with its proof, how sure it is, a
 
 ![Two pieces of advice for France](docs/match-report.png)
 
+**In an analyst's words** ([optional](#get-the-advice-in-an-analysts-words)):
+
+> France scored 3 goals, with their chances worth only 1.10 goals. Do not count on finishing like this again. But remember, excellent finishers can score more than their chances are worth for a long time, though one match cannot show it.
+>
+> Marcelo Brozović played or received 35% of Croatia's completed passes, compared to 27% usually for the busiest midfielder or forward. Cut the supply to Marcelo Brozović. Marking one player frees space elsewhere, and a high pass count does not mean dangerous passes.
+>
+> France tried to win the ball back only after 20.8 passes of Croatia on average, compared to usual around 13.4. Decide whether to press higher. Sitting deep can be deliberate, especially when leading or looking to counter-attack.
+
 ## 2. Prepare for an opponent
 
 **What is it for?** One match can be luck. If a team does the same thing in nearly every match, you can prepare for it.
@@ -88,6 +96,16 @@ python -m pitchlight.scout 43 106 France
 ![Report on France at the 2022 World Cup](docs/opponent-report.png)
 
 **How to read it:** "above in 7 of 7" means it happened in all seven matches. Here, half of France's danger came from their left, so the advice is to protect your right.
+
+**In an analyst's words** ([optional](#get-the-advice-in-an-analysts-words)):
+
+> 50% of the danger France create comes from their left side; 37% is usual. It was more than usual in 7 of 7 matches. Reinforce your right side when defending.
+>
+> 21% of the danger against France comes through the middle, compared to 26% usually, and it was less than usual in 6 of 7 matches. Go around them, using the wings.
+>
+> Kylian Mbappé of France was among their three most dangerous passers and carriers in 6 of 7 matches. Plan extra cover for this player.
+>
+> Aurélien Tchouaméni of France was their busiest midfielder or forward in 6 of 7 matches. Press this player to disturb their build-up.
 
 ## Use your own videos
 
@@ -120,6 +138,8 @@ It takes 10 seconds of the match, starting at 12 minutes 30. Expect to wait a fe
 
 **How to read it:** each dot is a player, in the colour of the shirt. The yellow dot is the ball, when PitchLight can see it.
 
+**In an analyst's words:** not here. This part only makes a video, it does not give advice. For advice on the same match, use part 4.
+
 ## 4. Compare two teams on video
 
 **What is it for?** To see whether a team plays close to its own goal or far from it, and whether its players stay together or spread out.
@@ -132,11 +152,21 @@ python -m pitchlight.video match.mp4
 
 A full match can take an hour and a half or more. You can leave the computer working.
 
-**You get** a table and this picture.
+**You get** what sets each team apart, what to do against it, and this picture.
 
 ![Where the players of two teams stood](docs/video-shape.png)
 
 **How to read it:** the brighter the green, the more often players were there. Both teams attack to the right. Here, team A plays high up the pitch and team B stays near its own goal. *(Invented match.)*
+
+**In an analyst's words** ([optional](#get-the-advice-in-an-analysts-words)):
+
+> **Against team A**
+>
+> In one match, team A played higher up the pitch than the other team: 64 m from its own goal on average, against 24 m for the other team. Look for the space behind their defence.
+>
+> **Against team B**
+>
+> In one match, team B defends deeper than the other team: 24 m from its own goal on average, against 64 m for the other team. You will often have the ball: be patient when you attack.
 
 ## 5. Find a team's habits on video
 
@@ -154,7 +184,29 @@ python -m pitchlight.video_scout matches --team red
 
 ![Habits of a team, with a short text at the top](docs/habits-report.png)
 
-**How to read it:** the table shows each habit and the advice. The text in the green box is optional. It is written by an artificial intelligence that runs on your own computer: [see how to add it](docs/details.md#find-a-teams-habits-across-several-videos-experimental). *(Invented matches.)*
+**How to read it:** the table shows each habit and the advice. The green box is the same thing [in an analyst's words](#get-the-advice-in-an-analysts-words). *(Invented matches.)*
+
+## Get the advice in an analyst's words
+
+**What is it for?** Tables are precise, but not pleasant to read. An artificial intelligence (AI) can turn them into sentences, like the ones quoted on this page. It runs on your own computer, for free. This is optional: the advice is the same without it.
+
+**1.** Install [Ollama](https://ollama.com/download), the free program that runs the AI.
+
+**2.** Download the AI (once, 4.7 GB):
+
+```
+ollama pull qwen2.5:7b
+```
+
+**3.** Add `--narrate` at the end of the line you type in part 1, 2, 4 or 5. For example:
+
+```
+python -m pitchlight 8658 --narrate
+```
+
+**You get** the same report, with a part called "In short" at the top.
+
+**Can you trust it?** PitchLight finds the facts and chooses the advice. The AI only writes the sentences, and PitchLight refuses those that change a figure or the advice. It can still be clumsy or wrong: if a sentence surprises you, trust the table. The texts on this page are shown exactly as the AI wrote them.
 
 ## Words you will meet
 
@@ -174,6 +226,7 @@ python -m pitchlight.video_scout matches --team red
 | `No module named` followed by another name | Do step 4 of the installation again. |
 | `No video found` | Check that the video is in the PitchLight folder, and that you typed its full name. |
 | `No usable picture` | The video is too close to the players, or not filmed from the side. |
+| `Report written without the text` | Start Ollama, then type the line again. The rest of the report is complete. |
 | The report looks like plain text with symbols | This is normal: the files ending in `.md` open in any text editor. |
 
 ## Good to know

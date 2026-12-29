@@ -11,7 +11,7 @@ from collections import Counter
 from math import comb
 from pathlib import Path
 
-from . import benchmarks, data, metrics, moments, xt
+from . import benchmarks, data, metrics, moments, narrate, xt
 
 FEWEST_MATCHES = 4
 CHANCE = 0.13  # highest acceptable odds of a habit appearing by coin flips
@@ -34,7 +34,7 @@ MEASURES = {
         f"conceded_{lane}": (
             f"Share of opponents' threat through their {lane} channel", "{:.0%}",
             f"Attack their {lane} side." if lane != "centre" else "Attack them through the middle.",
-            f"Do not rely on their {lane} side." if lane != "centre" else "Go around them, using the wings.",
+            f"Do not expect much from attacking their {lane} side." if lane != "centre" else "Go around them, using the wings.",
         )
         for lane in metrics.LANES
     },
@@ -52,6 +52,24 @@ MEASURES = {
                     "Keep fresh defenders for the end.", "Push late: their attack tends to fade."),
     "late_conceded": ("Share of opponents' threat after minute 70", "{:.0%}",
                       "Keep fresh attackers for the end.", "Try to score early."),
+}
+
+# the same measures without jargon; {0} is the team's average, {1} the usual value and {2} the team
+PLAIN = {
+    **{f"attack_{lane}": f"{{0}} of the danger {{2}} create comes from their {lane} side; {{1}} is usual."
+       for lane in ("left", "right")},
+    "attack_centre": "{0} of the danger {2} create comes through the middle; {1} is usual.",
+    **{f"conceded_{lane}": f"{{0}} of the danger against {{2}} comes on their {lane} side; {{1}} is usual."
+       for lane in ("left", "right")},
+    "conceded_centre": "{0} of the danger against {2} comes through the middle; {1} is usual.",
+    "pass_share": "{2} make {0} of the passes in their matches; {1} is usual.",
+    "ppda": "{2} try to win the ball back after {0} passes of their opponents; {1} is usual.",
+    "xg": "The chances {2} create are worth {0} goals per match; {1} is usual.",
+    "xg_conceded": "The chances {2} give up are worth {0} goals per match; {1} is usual.",
+    "shots": "{2} have {0} shots per match; {1} is usual.",
+    "shots_conceded": "{2} give up {0} shots per match; {1} is usual.",
+    "late_threat": "{0} of the danger {2} create comes after minute 70; {1} is usual.",
+    "late_conceded": "{0} of the danger against {2} comes after minute 70; {1} is usual.",
 }
 
 
@@ -109,6 +127,7 @@ def habits(mine, everyone):
         if count >= threshold:
             found.append({
                 "label": label,
+                "plain": PLAIN[name],
                 "average": form.format(sum(values) / len(values)),
                 "typical": form.format(typical),
                 "direction": "above" if higher > lower else "below",
@@ -142,12 +161,28 @@ def player_habits(summaries, team):
     return found
 
 
-def render(team, opponents, found, players, tested):
+def points(team, found, players):
+    """What a language model may put into words."""
+    reader = f"a coach whose team will soon play against {team}"
+    result = []
+    for h in found:
+        often = f"{h['count']} of {h['matches']}"
+        side = "more" if h["direction"] == "above" else "less"
+        seen = f"{h['plain'].format(h['average'], h['typical'], team)} It was {side} than usual in {often} matches."
+        result.append(narrate.Point(reader, seen, h["advice"], often))
+    for name, fact, advice in players:
+        often = fact[fact.rindex(" in ") + 4:].removesuffix(" matches")
+        result.append(narrate.Point(reader, f"{name} of {team} was {fact}.", advice, often))
+    return [(None, result)]
+
+
+def render(team, opponents, found, players, tested, story=()):
     lines = [
         f"# Opponent report: {team}",
         "",
         f"{len(opponents)} matches, against {', '.join(opponents)}.",
         "",
+        *story,
         "## Team habits",
         "",
     ]
@@ -183,6 +218,7 @@ def main():
     parser.add_argument("season_id", type=int, help="for example 106 (2022)")
     parser.add_argument("team", help='for example "France"')
     parser.add_argument("--out", type=Path, default=Path("reports"), help="output folder")
+    narrate.add_option(parser)
     args = parser.parse_args()
 
     matches = data.fetch(f"matches/{args.competition_id}/{args.season_id}.json")
@@ -215,10 +251,9 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     slug = args.team.lower().replace(" ", "-")
     page = args.out / f"scouting-{slug}-{args.competition_id}-{args.season_id}.md"
-    page.write_text(
-        render(args.team, opponents, habits(mine, everyone), player_habits(summaries, args.team), len(MEASURES)),
-        encoding="utf-8",
-    )
+    found, players = habits(mine, everyone), player_habits(summaries, args.team)
+    story = narrate.section(points(args.team, found, players)) if args.narrate else []
+    page.write_text(render(args.team, opponents, found, players, len(MEASURES), story), encoding="utf-8")
     print(page)
 
 

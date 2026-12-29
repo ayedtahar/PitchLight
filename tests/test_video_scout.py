@@ -55,5 +55,13 @@ class Habits(unittest.TestCase):
         self.assertEqual(scout.habits([{**quiet, "height": 1} for _ in range(6)])[0], [])
 
 
+class StandsOut(unittest.TestCase):
+    def test_deeper_team_is_told_apart(self):
+        frames = match(600, 10)
+        rows = scout.stands_out(frames, [True] * len(frames))
+        first = next(r for r in rows if r[0] == 0)
+        self.assertTrue(first[1].startswith("defends deeper than the other team: 24 m from its own goal"), first)
+
+
 if __name__ == "__main__":
     unittest.main()

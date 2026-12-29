@@ -1,13 +1,24 @@
 """Markdown report."""
 from .data import LOGO_URL
+from .narrate import Point
 
 
-def render(summary, advice, changes, image_name):
+def points(advice):
+    """What a language model may put into words, for each team."""
+    return [
+        (f"For {team}", [Point(f"the coach of {team}", item.plain, f"{item.title}.", item.figure, item.counterpoint)
+                         for item in items])
+        for team, items in advice.items()
+    ]
+
+
+def render(summary, advice, changes, image_name, story=()):
     first, second = summary
     a, b = summary[first], summary[second]
     lines = [
         f"# {first} {a['goals']}-{b['goals']} {second}",
         "",
+        *story,
         "## Numbers",
         "",
         f"| | {first} | {second} |",
