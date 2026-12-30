@@ -94,6 +94,12 @@ def plain(text):
     return " ".join(re.findall(r"\w+", text.lower()))
 
 
+def scope(point):
+    """"In one match" or "In one passage" when the finding starts so, or nothing."""
+    start = re.match(r"In one \w+", point.seen)
+    return start.group() if start else ""
+
+
 def problem(text, point):
     """Why a text cannot be used, or None."""
     if not text:
@@ -110,6 +116,8 @@ def problem(text, point):
         return f"it contains figures that were not measured: {', '.join(sorted(wrong))}"
     if plain(point.advice) not in plain(text):
         return f"it changes the advice, which must stay: {point.advice}"
+    if not text.startswith(scope(point)):
+        return f'it does not start with "{scope(point)}", as if it were always true'
     if point.doubt and len(stems(point.doubt) & stems(text)) < len(stems(point.doubt)) / 2:
         return "it leaves out the doubt"
     # "27% more than usual" is not "27% is usual"
@@ -152,7 +160,10 @@ def ask(messages):
 
 def describe(point, ask=ask):
     """A checked text about one finding, or the finding itself."""
-    messages = [{"role": "system", "content": RULES.format(reader=point.reader)}, *EXAMPLE,
+    rules = RULES.format(reader=point.reader)
+    if scope(point):
+        rules += f'\n- Start with "{scope(point)}": it was seen once, it is not a habit.'
+    messages = [{"role": "system", "content": rules}, *EXAMPLE,
                 {"role": "user", "content": notes(point)}]
     start = len(messages)
     for _ in range(ATTEMPTS):

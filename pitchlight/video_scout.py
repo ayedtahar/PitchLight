@@ -147,11 +147,11 @@ def stands_out(frames, sides, limit=3):
     return result
 
 
-def match_points(rows):
-    """What a language model may put into words about one match."""
+def match_points(rows, when="In one match"):
+    """What a language model may put into words about one match, or one passage."""
     return [
         (f"Against team {name}",
-         [narrate.Point(f"a coach whose team will soon play against team {name}", f"In one match, team {name} {seen}.",
+         [narrate.Point(f"a coach whose team will soon play against team {name}", f"{when}, team {name} {seen}.",
                         advice, figure) for team, seen, advice, figure in rows if team == number])
         for number, name in enumerate("AB")
     ]

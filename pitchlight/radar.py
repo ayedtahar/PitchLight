@@ -2,7 +2,8 @@
 
     python -m pitchlight.radar match.mp4 --start 12:30 --seconds 10
 
-Makes a video with the players marked in the picture, and their positions below.
+Makes a video with the players marked in the picture, and their positions below. A short
+page beside it says what set each team apart, with advice.
 """
 import argparse
 import io
@@ -173,13 +174,29 @@ def write(pages, path, fps, size):
         sys.exit("The video could not be written.")
 
 
+def render(name, colours, start, length, goes_right, rows, story=()):
+    """The page that goes with the video."""
+    clock = f"{int(start // 60)}:{int(start % 60):02d}"
+    return "\n".join([
+        f"# Passage of {name}, {length:g} seconds from {clock}", "",
+        f"Team A wears {colours[0]}, team B wears {colours[1]} (average shirt colour).", "",
+        *story, *video.standing_out(rows, "passage"),
+        f"This supposes that team A attacks towards the {'right' if goes_right else 'left'} of the radar. PitchLight "
+        "guesses it from the positions. If the video shows otherwise, ignore everything except the length and "
+        "width of the teams. Only players on screen are counted.", "",
+    ])
+
+
 def main():
+    from . import narrate, video_scout
+
     parser = argparse.ArgumentParser(prog="pitchlight.radar", description="A passage of a match with a radar.")
     parser.add_argument("video", type=Path)
     parser.add_argument("--start", type=seconds, default=0.0, help="where to start, for example 12:30 (default 0)")
     parser.add_argument("--seconds", type=float, default=10.0, help="length of the passage (default 10)")
     parser.add_argument("--fps", type=float, default=10.0, help="pictures analysed per second (default 10)")
     parser.add_argument("--out", type=Path, default=Path("reports"), help="output folder")
+    narrate.add_option(parser)
     args = parser.parse_args()
     if args.seconds <= 0 or args.fps <= 0:
         sys.exit("--seconds and --fps must be above 0.")
@@ -221,7 +238,17 @@ def main():
     target = args.out / f"radar-{path.stem}.mp4"
     write(pages(), target, fps, (WIDTH, picture_height + PANEL))
     print(f"{len(usable)} of {len(results)} pictures analysed", file=sys.stderr)
+
+    frames = [{"time": moment, "ball": found["ball"],
+               "teams": [found["positions"][video.nearest(found["colours"], centres) == g] for g in (0, 1)]}
+              for moment, found, _ in results if found]
+    sides = video.attacking_right(frames)
+    rows = video_scout.stands_out(frames, sides)
+    story = narrate.section(video_scout.match_points(rows, "In one passage")) if args.narrate else []
+    page = target.with_suffix(".md")
+    page.write_text(render(path.stem, board.shirts, args.start, args.seconds, sides[0], rows, story), encoding="utf-8")
     print(target)
+    print(page)
 
 
 if __name__ == "__main__":

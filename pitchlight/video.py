@@ -309,6 +309,16 @@ def picture(frames, sides, colours, path, note=""):
     plot.presence(teams, path, note)
 
 
+def standing_out(rows, what):
+    """The table of what sets each team apart, for a `what` such as "match"."""
+    lines = ["## What stands out", ""]
+    if not rows:
+        return lines + ["The two teams did not differ clearly.", ""]
+    lines += [f"| Team | In this {what}, it... | If you play against it |", "|---|---|---|"]
+    lines += [f"| {'AB'[team]} | {seen} | {advice} |" for team, seen, advice, _ in rows]
+    return lines + ["", f"One {what} is a small sample: look for the same thing in others before relying on it.", ""]
+
+
 def render(name, frames, sides, colours, looked, dropped, every, period, image_name, rows=(), story=()):
     share = len(frames) / looked
     lines = [
@@ -320,14 +330,7 @@ def render(name, frames, sides, colours, looked, dropped, every, period, image_n
     ]
     if dropped:
         lines.append("Dropped: " + ", ".join(f"{count} {reason}" for reason, count in sorted(dropped.items())) + ".")
-    lines += ["", *story, f"![Positions]({image_name})", "", "## What stands out", ""]
-    if rows:
-        lines += ["| Team | In this match, it... | If you play against it |", "|---|---|---|"]
-        lines += [f"| {'AB'[team]} | {seen} | {advice} |" for team, seen, advice, _ in rows]
-        lines += ["", "One match is a small sample: look for the same thing in others before relying on it."]
-    else:
-        lines.append("The two teams did not differ clearly.")
-    lines.append("")
+    lines += ["", *story, f"![Positions]({image_name})", "", *standing_out(rows, "match")]
     last = max(f["time"] for f in frames)
     spans = [("Whole video", 0, float("inf"))]
     if last > period:

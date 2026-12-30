@@ -13,6 +13,18 @@ class Times(unittest.TestCase):
                 radar.seconds(text)
 
 
+class Page(unittest.TestCase):
+    def test_page_says_which_way_the_teams_attack(self):
+        rows = [(0, "spreads wider than the other team", "Use the middle.", "40 m")]
+        page = radar.render("final", ["#ffffff", "#ff0000"], 750, 10, False, rows)
+        self.assertIn("10 seconds from 12:30", page)
+        self.assertIn("| A | spreads wider than the other team | Use the middle. |", page)
+        self.assertIn("team A attacks towards the left", page)
+
+    def test_nothing_to_say(self):
+        self.assertIn("did not differ", radar.render("final", ["#ffffff", "#ff0000"], 0, 10, True, []))
+
+
 class Follow(unittest.TestCase):
     def test_small_moves_are_steadied(self):
         self.assertEqual(radar.follow([(10, 10, 0)], [(11, 10)], 0.1), [(10.5, 10, 0.1)])

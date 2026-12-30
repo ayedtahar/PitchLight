@@ -51,6 +51,8 @@ python -m pitchlight.radar match.mp4 --start 12:30 --seconds 10
 
 It makes a video with the players marked and a radar below, as in a video game. Close-ups and other views it cannot place leave the radar empty. Without a graphics card, 10 seconds take a few minutes; `--fps 5` halves that.
 
+A short page is written beside the video. It says what sets each team apart in that passage, with one line of advice, and which way team A is supposed to attack. That direction is guessed from the positions, so check it in the video.
+
 The [animation in the README](../README.md) is what this command produced on a drawn match, so no television footage is used. On that scene, PitchLight found 97% of the outfield players in view, with a median error of 0.2 m before the radar steadies them. Real footage is harder. The referee is sometimes taken for a player.
 
 ### Find a team's habits across several videos (experimental)
@@ -66,7 +68,7 @@ This has not yet been tried on several matches of the same team.
 
 ### Put the advice into words
 
-Add `--narrate` to any report command (match, opponent, video or video habits) for a short text at the top. It is written by a language model of your choice. By default that is a free one running on your own computer with [Ollama](https://ollama.com):
+Add `--narrate` to any report command (match, opponent, video, radar or video habits) for a short text at the top. It is written by a language model of your choice. By default that is a free one running on your own computer with [Ollama](https://ollama.com):
 
 ```bash
 ollama pull qwen2.5:7b      # 4.7 GB, once
@@ -79,6 +81,7 @@ The model finds nothing itself: it receives one finding at a time, already with 
 
 - changes, adds or leaves out the main figure, or turns a value into a difference;
 - does not contain the advice word for word, or drops the counterpoint;
+- tells one match or one passage as if it were a habit;
 - brings in a name or several words that are not in the finding;
 - mixes up "your" team and the other one.
 

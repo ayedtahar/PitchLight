@@ -176,11 +176,21 @@ python -m pitchlight.radar match.mp4 --start 12:30 --seconds 10
 
 It takes 10 seconds of the match, starting at 12 minutes 30. Expect to wait a few minutes.
 
-**You get** a video like the one at the top of this page.
+**You get** a video like the one at the top of this page, and a page of advice.
 
 **How to read it:** each dot is a player, in the colour of the shirt. The yellow dot is the ball, when PitchLight can see it.
 
-**In an analyst's words:** not here. This tool only makes a video. For advice on the same match, use [Compare two teams on video](#compare-two-teams-on-video).
+**In an analyst's words** ([optional](#get-the-advice-in-an-analysts-words)), about the video at the top of this page:
+
+> **Against team A**
+>
+> In one passage, team A plays higher up the pitch than the other team: 63 m from its own goal on average, against 28 m for the other team. Look for the space behind their defence.
+>
+> **Against team B**
+>
+> In one passage, team B stays narrower than the other team: 35 m from side to side, against 50 m for the other team. Use the wings.
+
+A few seconds are not a habit. Use this to talk about one moment, not to judge a team.
 
 ## Compare two teams on video
 
@@ -204,7 +214,7 @@ A full match can take an hour and a half or more. You can leave the computer wor
 
 > **Against team A**
 >
-> In one match, team A played higher up the pitch than the other team: 64 m from its own goal on average, against 24 m for the other team. Look for the space behind their defence.
+> In one match, team A plays higher up the pitch than the other team: 64 m from its own goal on average, against 24 m for the other team. Look for the space behind their defence.
 >
 > **Against team B**
 >
@@ -226,7 +236,15 @@ python -m pitchlight.video_scout matches --team red
 
 ![Habits of a team, with a short text at the top](docs/habits-report.png)
 
-**How to read it:** the table shows each habit and the advice. The green box is the same thing [in an analyst's words](#get-the-advice-in-an-analysts-words). *(Invented matches.)*
+**How to read it:** the table shows each habit and the advice. *(Invented matches.)*
+
+**In an analyst's words** ([optional](#get-the-advice-in-an-analysts-words)), as in the green box:
+
+> The opponent defends deeper than its opponents in 7 of 7 matches. The average gap is 6 m. You will often have the ball: be patient when you attack.
+>
+> The opponent plays more on its left than on its right in 6 of 7 matches, with an average gap of 27 points. Reinforce your right side.
+>
+> The opponent drops back in the last third of the match in 6 of 7 matches, with an average gap of 6 meters. Attack with more players at the end of the match.
 
 ## Get the advice in an analyst's words
 
@@ -246,9 +264,9 @@ ollama pull qwen2.5:7b
 python -m pitchlight 8658 --narrate
 ```
 
-**You get** the same report, with a part called "In short" at the top. It works everywhere except for the match seen from above.
+**You get** the same report, with a part called "In short" at the top. It works with every tool on this page.
 
-**Can you trust it?** PitchLight finds the facts and chooses the advice. The AI only writes the sentences, and PitchLight refuses those that change a figure or the advice. It can still be clumsy or wrong: if a sentence surprises you, trust the table. The texts on this page are shown exactly as the AI wrote them.
+**Can you trust it?** PitchLight finds the facts and chooses the advice. The AI only writes the sentences, and PitchLight refuses those that change a figure or the advice. It can still be clumsy or wrong: if a sentence surprises you, trust the table. If the AI fails three times, PitchLight uses its own sentence instead. On this page, that is the case for one sentence, the first one about [habits](#find-a-teams-habits-on-video). The others are shown exactly as the AI wrote them.
 
 ## Words you will meet
 

@@ -38,6 +38,11 @@ class Check(unittest.TestCase):
                      good.replace("Croatia's passes", "your passes") + doubt):
             self.assertIsNotNone(narrate.problem(text, BUSY), text)
 
+    def test_one_match_is_not_told_as_a_habit(self):
+        point = narrate.Point("a coach", "In one match, team A stays narrower: 35 m against 44 m.", "Use the wings.", "35 m")
+        self.assertIsNone(narrate.problem("In one match, team A stays narrower: 35 m against 44 m. Use the wings.", point))
+        self.assertIsNotNone(narrate.problem("Team A stays narrower: 35 m against 44 m. Use the wings.", point))
+
     def test_percent_sign_matters(self):
         self.assertIsNotNone(narrate.problem("35 of Croatia's passes were for Brozović. Cut the supply to Brozović. "
                                                 "Marking one player frees space elsewhere.", BUSY))
