@@ -14,13 +14,13 @@ You do not need to know football tactics or programming. Just follow the steps.
 
 | Your question | Go to | You need |
 |---|---|---|
-| What happened in this match? | [1. Understand a match](#1-understand-a-match) | Internet |
-| How does our next opponent play? | [2. Prepare for an opponent](#2-prepare-for-an-opponent) | Internet |
-| Where was everybody on the pitch? | [3. See the match from above](#3-see-the-match-from-above) | A video |
-| How did the two teams stand? | [4. Compare two teams on video](#4-compare-two-teams-on-video) | A video |
-| What does a team always do? | [5. Find a team's habits on video](#5-find-a-teams-habits-on-video) | 4 videos or more |
+| What happened in this match? | [Understand a match](#understand-a-match) | Internet |
+| How does our next opponent play? | [Prepare for an opponent](#prepare-for-an-opponent) | Internet |
+| Where was everybody on the pitch? | [See the match from above](#see-the-match-from-above) | A video |
+| How did the two teams stand? | [Compare two teams on video](#compare-two-teams-on-video) | A video |
+| What does a team always do? | [Find a team's habits on video](#find-a-teams-habits-on-video) | 4 videos or more |
 
-Start with number 1. It takes a minute once PitchLight is installed.
+Start with the first one. It takes a minute once PitchLight is installed.
 
 ## Install it (once)
 
@@ -43,7 +43,7 @@ python -m pip install -r requirements.txt
 
 That's it. Next time, you only need step 3.
 
-## 1. Understand a match
+## Understand a match
 
 **What is it for?** The score does not tell you how the match was played. This helps you see it.
 
@@ -81,7 +81,7 @@ The report then gives advice. Each piece comes with its proof, how sure it is, a
 >
 > France tried to win the ball back only after 20.8 passes of Croatia on average, compared to usual around 13.4. Decide whether to press higher. Sitting deep can be deliberate, especially when leading or looking to counter-attack.
 
-## 2. Prepare for an opponent
+## Prepare for an opponent
 
 **What is it for?** One match can be luck. If a team does the same thing in nearly every match, you can prepare for it.
 
@@ -111,15 +111,13 @@ python -m pitchlight.scout 43 106 France
 
 ## Where to find the numbers
 
-StatsBomb chose these numbers. You need them for parts 1 and 2 only, and PitchLight can list them for you.
-
-**1. See every competition.** Type this:
+**Step 1. Find the competition.** Type:
 
 ```
 python -m pitchlight.matches
 ```
 
-Each line starts with the two numbers of a competition. For example:
+You get a list like this. The two numbers on the left are the competition:
 
 ```
 43 3        FIFA World Cup 2018
@@ -127,31 +125,33 @@ Each line starts with the two numbers of a competition. For example:
 72 107      Women's World Cup 2023
 ```
 
-**2. See its matches.** Type the same line, followed by the two numbers. You can add a team, to see only its matches:
+**Step 2. Find the match.** Type the same line, then the two numbers:
 
 ```
-python -m pitchlight.matches 43 3 Croatia
+python -m pitchlight.matches 43 3
 ```
 
-**You get** the number of each match, its date and its score. The last line of this list is the final:
+You get every match. The number on the left is the match:
 
 ```
-Number    Date          Match
 8656      11 Jul 2018   Croatia 2-1 England
 8658      15 Jul 2018   France 4-2 Croatia
 ```
 
-**3. Use the numbers.** For part 1, take the number of the match: `8658`. For part 2, take the two numbers of the competition and a team, written exactly as in the list. If its name has several words, put it in quotes:
+**Step 3. Use them.**
 
-```
-python -m pitchlight.scout 72 107 "Spain Women's"
-```
+| You want to | Type | With |
+|---|---|---|
+| Understand one match | `python -m pitchlight 8658` | the match number |
+| Study one team | `python -m pitchlight.scout 43 3 Croatia` | the competition numbers, then the team |
 
-These are only the matches StatsBomb shares for free. For some leagues, that is a few matches or a single team.
+Write the team as in the list. If it has several words, add quotes: `"Spain Women's"`.
+
+The numbers come from StatsBomb, and only its free matches are listed.
 
 ## Use your own videos
 
-Parts 3, 4 and 5 work with a video file. They are **new and still being tested**.
+The next three tools work with a video file. They are **new and still being tested**.
 
 **The video must be filmed like on television:** from the side of the pitch, high up, with a wide view. Use only videos you are allowed to use.
 
@@ -164,7 +164,7 @@ python scripts/get_models.py
 
 Then copy your video into the PitchLight folder. Below, replace `match.mp4` with the name of your file.
 
-## 3. See the match from above
+## See the match from above
 
 **What is it for?** To show players where everybody was, as on the small map in a video game.
 
@@ -180,9 +180,9 @@ It takes 10 seconds of the match, starting at 12 minutes 30. Expect to wait a fe
 
 **How to read it:** each dot is a player, in the colour of the shirt. The yellow dot is the ball, when PitchLight can see it.
 
-**In an analyst's words:** not here. This part only makes a video, it does not give advice. For advice on the same match, use part 4.
+**In an analyst's words:** not here. This tool only makes a video. For advice on the same match, use [Compare two teams on video](#compare-two-teams-on-video).
 
-## 4. Compare two teams on video
+## Compare two teams on video
 
 **What is it for?** To see whether a team plays close to its own goal or far from it, and whether its players stay together or spread out.
 
@@ -210,9 +210,9 @@ A full match can take an hour and a half or more. You can leave the computer wor
 >
 > In one match, team B defends deeper than the other team: 24 m from its own goal on average, against 64 m for the other team. You will often have the ball: be patient when you attack.
 
-## 5. Find a team's habits on video
+## Find a team's habits on video
 
-**What is it for?** The same as part 2, for a team you have filmed yourself: your next opponent, or your own team.
+**What is it for?** The same as [Prepare for an opponent](#prepare-for-an-opponent), but with your own videos: your next opponent, or your own team.
 
 Put **at least 4 matches** of that team in a folder called `matches`, one video per match.
 
@@ -240,13 +240,13 @@ python -m pitchlight.video_scout matches --team red
 ollama pull qwen2.5:7b
 ```
 
-**3.** Add `--narrate` at the end of the line you type in part 1, 2, 4 or 5. For example:
+**3.** Add `--narrate` at the end of the line you type. For example:
 
 ```
 python -m pitchlight 8658 --narrate
 ```
 
-**You get** the same report, with a part called "In short" at the top.
+**You get** the same report, with a part called "In short" at the top. It works everywhere except for the match seen from above.
 
 **Can you trust it?** PitchLight finds the facts and chooses the advice. The AI only writes the sentences, and PitchLight refuses those that change a figure or the advice. It can still be clumsy or wrong: if a sentence surprises you, trust the table. The texts on this page are shown exactly as the AI wrote them.
 
@@ -274,8 +274,8 @@ python -m pitchlight 8658 --narrate
 ## Good to know
 
 - **It gives ideas, not certainties.** No football coach has checked the advice yet.
-- **Parts 1 and 2 only know the matches that StatsBomb shares for free**, not last night's game. [See which ones](#where-to-find-the-numbers).
-- **Parts 3, 4 and 5 have only been tried on short clips**, never on a full match.
+- **Without a video, you can only study the matches that StatsBomb shares for free**, not last night's game. [See which ones](#where-to-find-the-numbers).
+- **The video tools have only been tried on short clips**, never on a full match.
 
 Want the technical side? Read [PitchLight in detail](docs/details.md).
 
