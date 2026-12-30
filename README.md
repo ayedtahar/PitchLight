@@ -111,33 +111,43 @@ python -m pitchlight.scout 43 106 France
 
 ## Where to find the numbers
 
-StatsBomb chose these numbers, and publishes them in free lists online. You need them for parts 1 and 2 only.
+StatsBomb chose these numbers. You need them for parts 1 and 2 only, and PitchLight can list them for you.
 
-| Competition | Numbers for part 2 | Its matches, for part 1 |
-|---|---|---|
-| World Cup 2022 | `43 106` | [open the list](https://github.com/statsbomb/open-data/blob/master/data/matches/43/106.json) |
-| World Cup 2018 | `43 3` | [open the list](https://github.com/statsbomb/open-data/blob/master/data/matches/43/3.json) |
-| Euro 2024 | `55 282` | [open the list](https://github.com/statsbomb/open-data/blob/master/data/matches/55/282.json) |
-| Euro 2020 | `55 43` | [open the list](https://github.com/statsbomb/open-data/blob/master/data/matches/55/43.json) |
-| Women's World Cup 2023 | `72 107` | [open the list](https://github.com/statsbomb/open-data/blob/master/data/matches/72/107.json) |
-| Women's World Cup 2019 | `72 30` | [open the list](https://github.com/statsbomb/open-data/blob/master/data/matches/72/30.json) |
+**1. See every competition.** Type this:
 
-For part 2, put the team's name in quotes if it has several words. In the women's competitions, add `Women's`:
+```
+python -m pitchlight.matches
+```
+
+Each line starts with the two numbers of a competition. For example:
+
+```
+43 3        FIFA World Cup 2018
+55 282      UEFA Euro 2024
+72 107      Women's World Cup 2023
+```
+
+**2. See its matches.** Type the same line, followed by the two numbers. You can add a team, to see only its matches:
+
+```
+python -m pitchlight.matches 43 3 Croatia
+```
+
+**You get** the number of each match, its date and its score. The last line of this list is the final:
+
+```
+Number    Date          Match
+8656      11 Jul 2018   Croatia 2-1 England
+8658      15 Jul 2018   France 4-2 Croatia
+```
+
+**3. Use the numbers.** For part 1, take the number of the match: `8658`. For part 2, take the two numbers of the competition and a team, written exactly as in the list. If its name has several words, put it in quotes:
 
 ```
 python -m pitchlight.scout 72 107 "Spain Women's"
 ```
 
-If the name is wrong, PitchLight shows the list of names you can use.
-
-**To find the number of a match:**
-
-1. Open the list of its competition in the table above. It looks like computer code: this is normal.
-2. Press **Ctrl + F** (**Cmd + F** on a Mac) and type the name of a team, in English.
-3. Check that the other team is the right one, a little above or below.
-4. Go up to the line that says `match_id`, just above the date. The number next to it is the one you need.
-
-**Another competition?** Look in the [full list](https://github.com/statsbomb/open-data/blob/master/data/competitions.json). `competition_id` is the first number and `season_id` is the second. For some leagues, only a few matches are free.
+These are only the matches StatsBomb shares for free. For some leagues, that is a few matches or a single team.
 
 ## Use your own videos
 

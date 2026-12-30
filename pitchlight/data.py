@@ -12,20 +12,26 @@ LOGO_URL = (
 )
 
 
-def download(url, target):
-    """Save `url` to `target` unless it is already there."""
-    if not target.exists():
+def download(url, target, again=False):
+    """Save `url` to `target` unless it is already there. `again` looks for a newer copy."""
+    known = target.exists()
+    if again or not known:
         target.parent.mkdir(parents=True, exist_ok=True)
         partial = target.with_suffix(".part")
-        with urllib.request.urlopen(url, timeout=60) as response:
-            partial.write_bytes(response.read())
+        try:
+            with urllib.request.urlopen(url, timeout=60) as response:
+                partial.write_bytes(response.read())
+        except OSError:
+            if not known:
+                raise
+            return target  # no connection: the copy already here will do
         partial.replace(target)
     return target
 
 
-def fetch(path):
-    """Return the parsed JSON file at `path`, downloading it only once."""
-    return json.loads(download(f"{BASE_URL}/{path}", CACHE / path).read_text(encoding="utf-8"))
+def fetch(path, again=False):
+    """Return the parsed JSON file at `path`, downloading it only once unless `again`."""
+    return json.loads(download(f"{BASE_URL}/{path}", CACHE / path, again).read_text(encoding="utf-8"))
 
 
 def logo():

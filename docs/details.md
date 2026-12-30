@@ -23,7 +23,9 @@ python -m pitchlight.scout 43 106 France   # competition, season, team
 
 It reads every match of the tournament and lists what the team does nearly every time. See the [example opponent report](../reports/scouting-france-43-106.md).
 
-Only matches in StatsBomb Open Data can be used. Competition and season numbers are in its [list of competitions](https://github.com/statsbomb/open-data/blob/master/data/competitions.json) (`competition_id`, `season_id`); match numbers are in `data/matches/<competition>/<season>.json` of the same repository (`match_id`).
+`python -m pitchlight.matches` lists the competitions, and `python -m pitchlight.matches 43 3` the matches of one of them. Add a team name to filter.
+
+Only matches in StatsBomb Open Data can be used. Competition and season numbers come from its [list of competitions](https://github.com/statsbomb/open-data/blob/master/data/competitions.json) (`competition_id`, `season_id`); match numbers are in `data/matches/<competition>/<season>.json` of the same repository (`match_id`).
 
 ### Measure team shape from video (experimental)
 

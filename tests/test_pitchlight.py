@@ -1,6 +1,9 @@
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
-from pitchlight import advice, benchmarks, metrics, moments, scout, xt
+from pitchlight import advice, benchmarks, data, matches, metrics, moments, scout, xt
 
 
 def event(index, team, kind, location=(60, 40), **extra):
@@ -16,6 +19,25 @@ def pass_(index, team, passer, receiver, end=(70, 40), **detail):
 def shot(index, team, location, outcome, xg=0.2):
     return event(index, team, "Shot", location,
                  shot={"outcome": {"name": outcome}, "statsbomb_xg": xg, "type": {"name": "Open Play"}})
+
+
+class Lists(unittest.TestCase):
+    def test_matches_are_sorted_and_filtered_by_team(self):
+        rows = [{"match_id": number, "match_date": day, "home_team": {"home_team_name": home}, "home_score": 4,
+                 "away_team": {"away_team_name": away}, "away_score": 2}
+                for number, day, home, away in ((2, "2018-07-15", "France", "Croatia"),
+                                                (1, "2018-07-11", "Croatia", "England"),
+                                                (3, "2018-07-14", "Belgium", "England"))]
+        self.assertEqual([line.split()[0] for line in matches.fixtures(rows, "croatia")], ["1", "2"])
+        self.assertIn("15 Jul 2018   France 4-2 Croatia", matches.fixtures(rows)[-1])
+
+    def test_copy_already_here_is_used_without_connection(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch("urllib.request.urlopen", side_effect=OSError):
+            target = Path(folder) / "list.json"
+            with self.assertRaises(OSError):
+                data.download("http://x", target, again=True)
+            target.write_text("[]")
+            self.assertEqual(data.download("http://x", target, again=True), target)
 
 
 class ExpectedThreat(unittest.TestCase):
