@@ -53,13 +53,15 @@ That's it. Next time, you only need step 3.
 python -m pitchlight 8658
 ```
 
-`8658` is the number of the 2018 World Cup final. Here are others to try:
+`8658` is the number of the 2018 World Cup final. It comes from **StatsBomb**, a company that records every pass and every shot of a match. It shares some matches for free, and each one has a number. Here are others to try:
 
 | Match | Number |
 |---|---|
 | Argentina - France, 2022 World Cup final | `3869685` |
 | Spain - England, Euro 2024 final | `3943043` |
 | Spain - England, 2023 Women's World Cup final | `3906390` |
+
+Want another match? See [where to find the numbers](#where-to-find-the-numbers).
 
 **You get** a report and a picture, in the folder called `reports`.
 
@@ -89,7 +91,7 @@ The report then gives advice. Each piece comes with its proof, how sure it is, a
 python -m pitchlight.scout 43 106 France
 ```
 
-`43 106` means the 2022 World Cup. For Euro 2024, use `55 282`, with `Spain` for example.
+`43 106` means the 2022 World Cup: `43` is the competition and `106` is the year, in StatsBomb's own numbering. For Euro 2024, use `55 282`, with `Spain` for example. Others are [just below](#where-to-find-the-numbers).
 
 **You get** the team's habits, what to do against them, and the players to watch.
 
@@ -106,6 +108,36 @@ python -m pitchlight.scout 43 106 France
 > Kylian Mbappé of France was among their three most dangerous passers and carriers in 6 of 7 matches. Plan extra cover for this player.
 >
 > Aurélien Tchouaméni of France was their busiest midfielder or forward in 6 of 7 matches. Press this player to disturb their build-up.
+
+## Where to find the numbers
+
+StatsBomb chose these numbers, and publishes them in free lists online. You need them for parts 1 and 2 only.
+
+| Competition | Numbers for part 2 | Its matches, for part 1 |
+|---|---|---|
+| World Cup 2022 | `43 106` | [open the list](https://github.com/statsbomb/open-data/blob/master/data/matches/43/106.json) |
+| World Cup 2018 | `43 3` | [open the list](https://github.com/statsbomb/open-data/blob/master/data/matches/43/3.json) |
+| Euro 2024 | `55 282` | [open the list](https://github.com/statsbomb/open-data/blob/master/data/matches/55/282.json) |
+| Euro 2020 | `55 43` | [open the list](https://github.com/statsbomb/open-data/blob/master/data/matches/55/43.json) |
+| Women's World Cup 2023 | `72 107` | [open the list](https://github.com/statsbomb/open-data/blob/master/data/matches/72/107.json) |
+| Women's World Cup 2019 | `72 30` | [open the list](https://github.com/statsbomb/open-data/blob/master/data/matches/72/30.json) |
+
+For part 2, put the team's name in quotes if it has several words. In the women's competitions, add `Women's`:
+
+```
+python -m pitchlight.scout 72 107 "Spain Women's"
+```
+
+If the name is wrong, PitchLight shows the list of names you can use.
+
+**To find the number of a match:**
+
+1. Open the list of its competition in the table above. It looks like computer code: this is normal.
+2. Press **Ctrl + F** (**Cmd + F** on a Mac) and type the name of a team, in English.
+3. Check that the other team is the right one, a little above or below.
+4. Go up to the line that says `match_id`, just above the date. The number next to it is the one you need.
+
+**Another competition?** Look in the [full list](https://github.com/statsbomb/open-data/blob/master/data/competitions.json). `competition_id` is the first number and `season_id` is the second. For some leagues, only a few matches are free.
 
 ## Use your own videos
 
@@ -232,7 +264,7 @@ python -m pitchlight 8658 --narrate
 ## Good to know
 
 - **It gives ideas, not certainties.** No football coach has checked the advice yet.
-- **Parts 1 and 2 only know the matches that StatsBomb shares for free**, not last night's game. [Find other matches](docs/details.md#prepare-for-an-opponent).
+- **Parts 1 and 2 only know the matches that StatsBomb shares for free**, not last night's game. [See which ones](#where-to-find-the-numbers).
 - **Parts 3, 4 and 5 have only been tried on short clips**, never on a full match.
 
 Want the technical side? Read [PitchLight in detail](docs/details.md).
